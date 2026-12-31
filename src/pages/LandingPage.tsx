@@ -4,7 +4,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Activity, FileText, HeartPulse, Droplet, Pill, Siren, ShieldCheck, ChevronDown } from 'lucide-react';
+import { FileText, HeartPulse, Pill, ShieldCheck, ChevronDown } from 'lucide-react';
 import { Scene, type SceneKind } from '../ui';
 import LanguagePicker from '../components/common/LanguagePicker';
 import { useLanguage } from '../hooks/useLanguage';
