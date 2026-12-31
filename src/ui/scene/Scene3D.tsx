@@ -114,112 +114,137 @@ function ShadowDisc({ y = -1.55, scale = 1.3 }: { y?: number; scale?: number }) 
 }
 
 function Heart() {
-  const geo = useGeometry(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, -1.18);
-    shape.bezierCurveTo(-0.72, -0.92, -1.55, -0.28, -1.52, 0.43);
-    shape.bezierCurveTo(-1.49, 1.05, -0.88, 1.32, -0.36, 1.08);
-    shape.bezierCurveTo(-0.16, 0.99, -0.04, 0.82, 0, 0.66);
-    shape.bezierCurveTo(0.04, 0.82, 0.16, 0.99, 0.36, 1.08);
-    shape.bezierCurveTo(0.88, 1.32, 1.49, 1.05, 1.52, 0.43);
-    shape.bezierCurveTo(1.55, -0.28, 0.72, -0.92, 0, -1.18);
-    return extrude(shape, 0.58);
+  // A softly sculpted myocardial form: broad upper chambers, a tapered ventricular
+  // apex, and subtle surface variation. This is an illustrative visual, not anatomy data.
+  const body = useGeometry(() => {
+    const geometry = new THREE.SphereGeometry(1, 128, 96);
+    const position = geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      const y = position.getY(i);
+      const z = position.getZ(i);
+      const lower = Math.max(0, -y);
+      const upper = Math.exp(-(((y - 0.28) / 0.52) ** 2));
+      const lobe = 0.13 * Math.exp(-(
+        (((Math.abs(x) - 0.48) / 0.23) ** 2) +
+        (((y - 0.38) / 0.3) ** 2)
+      ));
+      const notch = 0.14 * Math.exp(-(
+        ((x / 0.16) ** 2) + (((y - 0.82) / 0.19) ** 2)
+      ));
+      const surface = 0.009 * Math.sin(x * 17 + y * 11) * Math.sin(z * 13 - y * 8);
+      const width = 0.77 + 0.12 * upper - 0.22 * lower + lobe + surface;
+      const px = x * width - 0.13 * lower ** 1.35;
+      const py = y * 1.2 - notch * 0.12;
+      const pz = z * (0.56 + 0.045 * upper + 0.035 * lower) * (1 + surface * 0.6);
+      position.setXYZ(i, px, py, pz);
+    }
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    return geometry;
   });
-  const aorta = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.34, 0.84, 0.02),
-      new THREE.Vector3(-0.34, 1.28, 0.03),
-      new THREE.Vector3(-0.12, 1.62, 0.02),
-      new THREE.Vector3(0.28, 1.64, 0.01),
-      new THREE.Vector3(0.48, 1.36, 0.01),
-      new THREE.Vector3(0.43, 1.08, 0.02),
-    ]),
-    56, 0.125, 14, false,
-  ));
-  const vesselBranchLeft = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.18, 1.5, 0.02),
-      new THREE.Vector3(-0.3, 1.8, 0.02),
-      new THREE.Vector3(-0.36, 2.0, 0.02),
-    ]),
-    24, 0.067, 10, false,
-  ));
-  const vesselBranchCenter = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.02, 1.59, 0.02),
-      new THREE.Vector3(0.04, 1.88, 0.02),
-      new THREE.Vector3(0.06, 2.02, 0.02),
-    ]),
-    24, 0.064, 10, false,
-  ));
-  const vesselBranchRight = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.25, 1.57, 0.02),
-      new THREE.Vector3(0.4, 1.82, 0.02),
-      new THREE.Vector3(0.48, 1.96, 0.02),
-    ]),
-    24, 0.061, 10, false,
-  ));
-  const coronaryLeft = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.04, 0.52, 0.34),
-      new THREE.Vector3(-0.28, 0.42, 0.39),
-      new THREE.Vector3(-0.66, 0.12, 0.34),
-      new THREE.Vector3(-0.92, -0.28, 0.28),
-      new THREE.Vector3(-0.82, -0.68, 0.25),
-    ]),
-    48, 0.035, 8, false,
-  ));
-  const coronaryRight = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.02, 0.5, 0.35),
-      new THREE.Vector3(0.36, 0.32, 0.39),
-      new THREE.Vector3(0.7, 0.02, 0.34),
-      new THREE.Vector3(0.88, -0.36, 0.28),
-      new THREE.Vector3(0.72, -0.68, 0.25),
-    ]),
-    48, 0.032, 8, false,
-  ));
+
+  const makeTube = (points: [number, number, number][], radius: number, segments = 52) =>
+    new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z))),
+      segments,
+      radius,
+      14,
+      false,
+    );
+
+  // Aortic arch and its three superior branches.
+  const aorta = useGeometry(() => makeTube([
+    [-0.18, 0.78, 0.04], [-0.22, 1.12, 0.02], [-0.12, 1.42, 0.01],
+    [0.12, 1.53, 0.0], [0.38, 1.43, -0.01], [0.49, 1.16, 0.0],
+    [0.43, 0.91, 0.04],
+  ], 0.135, 72));
+  const archLeft = useGeometry(() => makeTube([
+    [-0.13, 1.39, 0], [-0.24, 1.65, -0.02], [-0.32, 1.82, -0.02],
+  ], 0.061, 28));
+  const archCentre = useGeometry(() => makeTube([
+    [0.05, 1.48, 0], [0.06, 1.76, -0.02], [0.08, 1.9, -0.02],
+  ], 0.06, 28));
+  const archRight = useGeometry(() => makeTube([
+    [0.25, 1.47, 0], [0.38, 1.69, -0.02], [0.44, 1.82, -0.02],
+  ], 0.057, 28));
+
+  // Pulmonary trunk, superior vena cava and inferior vena cava.
+  const pulmonary = useGeometry(() => makeTube([
+    [0.12, 0.72, 0.38], [0.26, 0.98, 0.48], [0.5, 1.13, 0.4],
+    [0.79, 1.08, 0.27], [0.96, 0.91, 0.2],
+  ], 0.105, 54));
+  const venaSuperior = useGeometry(() => makeTube([
+    [0.62, 1.56, -0.04], [0.64, 1.2, -0.02], [0.61, 0.9, 0.02],
+  ], 0.105, 36));
+  const venaInferior = useGeometry(() => makeTube([
+    [0.49, -1.36, -0.02], [0.5, -1.03, -0.02], [0.52, -0.65, 0.02],
+  ], 0.105, 36));
+
+  // Coronary arteries follow the front contour of the ventricles.
+  const coronaryLad = useGeometry(() => makeTube([
+    [-0.04, 0.48, 0.51], [-0.17, 0.2, 0.57], [-0.2, -0.14, 0.56],
+    [-0.28, -0.48, 0.49], [-0.34, -0.73, 0.38],
+  ], 0.034, 48));
+  const coronaryCircumflex = useGeometry(() => makeTube([
+    [-0.05, 0.47, 0.51], [0.18, 0.37, 0.55], [0.43, 0.17, 0.49],
+    [0.57, -0.1, 0.39], [0.55, -0.36, 0.31],
+  ], 0.032, 48));
+  const coronaryBranch = useGeometry(() => makeTube([
+    [-0.18, 0.16, 0.56], [-0.43, 0.02, 0.5], [-0.6, -0.23, 0.4],
+  ], 0.024, 32));
+  const coronaryRight = useGeometry(() => makeTube([
+    [0.1, 0.36, 0.55], [0.32, 0.1, 0.51], [0.39, -0.2, 0.43],
+  ], 0.022, 32));
 
   const heartMat = useRef<THREE.MeshPhysicalMaterial>(null);
   const ref = useMotion((group, elapsed) => {
-    // A restrained double-beat visual cycle; illustrative only, not a vital sign.
-    const phase = (elapsed % 0.92) / 0.92;
-    const lub = Math.exp(-((phase - 0.12) ** 2) * 190);
-    const dub = 0.58 * Math.exp(-((phase - 0.31) ** 2) * 230);
+    // Visible, restrained lub-dub contraction at a steady illustrative rhythm.
+    const phase = (elapsed % 0.88) / 0.88;
+    const lub = Math.exp(-(((phase - 0.13) / 0.052) ** 2));
+    const dub = 0.72 * Math.exp(-(((phase - 0.31) / 0.046) ** 2));
     const beat = Math.min(1, lub + dub);
-    group.scale.set(1 + beat * 0.035, 1 + beat * 0.042, 1 + beat * 0.026);
-    group.rotation.y = Math.sin(elapsed * 0.34) * 0.075;
-    group.rotation.x = Math.sin(elapsed * 0.26) * 0.018;
-    group.position.y = Math.sin(elapsed * 0.68) * 0.025;
-    if (heartMat.current) heartMat.current.emissiveIntensity = 0.025 + beat * 0.07;
+    group.scale.set(
+      1 + beat * 0.055,
+      1 + beat * 0.062,
+      1 + beat * 0.045,
+    );
+    group.rotation.y = Math.sin(elapsed * 0.29) * 0.095;
+    group.rotation.x = Math.sin(elapsed * 0.23) * 0.026;
+    group.rotation.z = -0.035 + Math.sin(elapsed * 0.18) * 0.018;
+    group.position.y = Math.sin(elapsed * 0.7) * 0.035;
+    if (heartMat.current) heartMat.current.emissiveIntensity = 0.018 + beat * 0.075;
   });
 
   return (
     <group>
       <group ref={ref}>
-        <mesh geometry={geo} rotation={[0, 0, -0.035]}>
+        <mesh geometry={body} castShadow receiveShadow rotation={[0, 0, -0.035]}>
           <meshPhysicalMaterial
             ref={heartMat}
-            color="#A92330"
-            emissive="#5F111B"
-            emissiveIntensity={0.03}
-            roughness={0.34}
-            metalness={0.025}
-            clearcoat={0.48}
-            clearcoatRoughness={0.24}
-            sheen={0.18}
-            sheenColor="#E9A0A1"
+            color="#971D2C"
+            emissive="#4A0712"
+            emissiveIntensity={0.02}
+            roughness={0.3}
+            metalness={0.015}
+            clearcoat={0.72}
+            clearcoatRoughness={0.2}
+            sheen={0.3}
+            sheenColor="#F2A0A2"
           />
         </mesh>
-        <mesh geometry={aorta}><Mat color="#7E1D29" rough={0.31} clearcoat={0.42} metal={0.025} /></mesh>
-        <mesh geometry={vesselBranchLeft}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
-        <mesh geometry={vesselBranchCenter}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
-        <mesh geometry={vesselBranchRight}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
-        <mesh geometry={coronaryLeft}><Mat color="#D45A62" rough={0.38} clearcoat={0.28} metal={0.01} /></mesh>
-        <mesh geometry={coronaryRight}><Mat color="#D45A62" rough={0.38} clearcoat={0.28} metal={0.01} /></mesh>
+        <mesh geometry={aorta} castShadow><Mat color="#7C1727" rough={0.25} clearcoat={0.72} metal={0.02} /></mesh>
+        <mesh geometry={archLeft} castShadow><Mat color="#81202E" rough={0.28} clearcoat={0.65} /></mesh>
+        <mesh geometry={archCentre} castShadow><Mat color="#81202E" rough={0.28} clearcoat={0.65} /></mesh>
+        <mesh geometry={archRight} castShadow><Mat color="#81202E" rough={0.28} clearcoat={0.65} /></mesh>
+        <mesh geometry={pulmonary} castShadow><Mat color="#AD3340" rough={0.24} clearcoat={0.75} /></mesh>
+        <mesh geometry={venaSuperior} castShadow><Mat color="#741827" rough={0.3} clearcoat={0.58} /></mesh>
+        <mesh geometry={venaInferior} castShadow><Mat color="#741827" rough={0.3} clearcoat={0.58} /></mesh>
+        <mesh geometry={coronaryLad}><Mat color="#D36A70" rough={0.34} clearcoat={0.48} /></mesh>
+        <mesh geometry={coronaryCircumflex}><Mat color="#D36A70" rough={0.34} clearcoat={0.48} /></mesh>
+        <mesh geometry={coronaryBranch}><Mat color="#C85A64" rough={0.35} clearcoat={0.45} /></mesh>
+        <mesh geometry={coronaryRight}><Mat color="#C85A64" rough={0.35} clearcoat={0.45} /></mesh>
       </group>
-      <ShadowDisc y={-1.54} scale={1.42} />
     </group>
   );
 }
@@ -588,15 +613,18 @@ export default function Scene3D({ kind }: { kind: SceneKind }) {
   }, []);
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, 1.6]}
       frameloop={hidden ? 'never' : 'always'}
-      camera={{ position: [0, 0.15, 5.5], fov: 38 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      camera={{ position: [0, 0.12, 5.15], fov: 34 }}
+      shadows
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }}
     >
-      <hemisphereLight args={['#ffffff', '#1e3e39', 1.4]} />
-      <directionalLight position={[4, 6, 5]} intensity={2.2} color="#ffffff" />
-      <pointLight position={[-4, 2.5, -3]} intensity={1.15} color="#e5eee9" />
-      <pointLight position={[3, -3, 3]} intensity={0.7} color="#fff2dc" />
+      <ambientLight intensity={0.48} />
+      <hemisphereLight args={['#fff2ee', '#2a0c14', 1.35]} />
+      <directionalLight position={[3.5, 5, 5]} intensity={2.6} color="#fff0ed" castShadow />
+      <pointLight position={[-3.5, 2.4, 3]} intensity={1.35} color="#ffc0bb" />
+      <pointLight position={[3, -2.5, 2.5]} intensity={0.85} color="#A92330" />
+      <spotLight position={[0, 4.5, -2]} intensity={1.7} angle={0.48} penumbra={0.8} color="#ffffff" />
       <InteractiveRig>
         <Model key={kind} />
       </InteractiveRig>

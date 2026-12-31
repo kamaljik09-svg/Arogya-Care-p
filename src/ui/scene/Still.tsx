@@ -16,12 +16,12 @@ const beads = Array.from({ length: 28 }, (_, i) => {
 
 const art: Record<SceneKind, JSX.Element> = {
   heart: (
-    <g>
-      <ellipse cx="60" cy="58" rx="46" ry="18" transform="rotate(-18 60 58)" fill="none" stroke="var(--danger)" strokeOpacity=".34" strokeWidth="2.2" />
-      <path d="M60 98C22 72 18 50 24 38c8-17 29-15 36 1 7-16 28-18 36-1 6 12 2 34-36 60z" fill="url(#s3-red)" filter="url(#s3-shadow)" />
-      <path d="M35 37c6-6 14-5 19 1" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="3.2" strokeLinecap="round" />
-      <circle cx="96" cy="40" r="4" fill="var(--danger)" />
-      <circle cx="24" cy="74" r="3" fill="var(--danger)" opacity=".75" />
+    <g filter="url(#s3-shadow)">
+      <path d="M57 42C43 29 28 37 23 51c-8 23 9 43 37 58 24-17 42-35 38-56-3-17-21-25-36-12-2-14-1-24 8-31-15-8-25 4-25 22-5-9-15-12-22-6 10 0 17 7 18 16z" fill="url(#s3-red)" />
+      <path d="M57 38c-8-9-7-22 2-28 8-5 18 0 20 9 2 8-2 14-7 20" fill="none" stroke="#9D2636" strokeWidth="7" strokeLinecap="round" />
+      <path d="M68 28c12-15 26-9 27 1" fill="none" stroke="#B53A48" strokeWidth="6" strokeLinecap="round" />
+      <path d="M35 58c-4 13 2 24 14 34m20-47c9-4 19-1 23 7m-22 1c-7 13-5 24-1 38" fill="none" stroke="#F39A9F" strokeOpacity=".8" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M45 60c5-4 11-5 16-3" fill="none" stroke="#fff" strokeOpacity=".4" strokeWidth="2.8" strokeLinecap="round" />
     </g>
   ),
   drop: (

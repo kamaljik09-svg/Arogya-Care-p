@@ -94,7 +94,12 @@ export default function Dashboard() {
             transition={{ duration: 0.45 }}
           >
             <Card className="dash-heart-card">
+              <div className="dash-heart-meta">
+                <strong>Your heart, in focus</strong>
+                <span className="dash-heart-tag">ANATOMICAL 3D</span>
+              </div>
               <Scene kind="heart" />
+              <p className="dash-heart-note">Illustrative 3D anatomy visual — not a live medical reading.</p>
             </Card>
           </motion.div>
         </div>
