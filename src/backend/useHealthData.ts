@@ -7,6 +7,8 @@ import {
 import { db, hasFirebaseConfig } from './firebase';
 import { useAuth } from '../contexts/AuthContext';
 
+type LegacyRecord = Record<string, unknown>;
+
 export function useHealthData() {
   const { user } = useAuth();
 
@@ -18,7 +20,7 @@ export function useHealthData() {
     } catch {
       return null;
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   // ---- Water Intake ----
   const getWaterIntake = useCallback(async (date: string = new Date().toLocaleDateString('en-CA')) => {
@@ -31,7 +33,7 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for Water Intake:', e);
       return null;
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   const updateWaterIntake = useCallback(async (glasses: number, date: string = new Date().toLocaleDateString('en-CA')) => {
     if (!user || !hasFirebaseConfig) return;
@@ -47,7 +49,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline save fallback for Water Intake:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   const getWeeklyWaterIntake = useCallback(async () => {
     if (!user || !hasFirebaseConfig) return [];
@@ -67,7 +69,7 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for weekly Water Intake:', e);
       return [];
     }
-  }, [user?.id, userCol]);
+  }, [user, userCol, hasFirebaseConfig]);
 
   // ---- Steps Tracking ----
   const getStepsTracking = useCallback(async (date: string = new Date().toLocaleDateString('en-CA')) => {
@@ -80,7 +82,7 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for Steps Tracking:', e);
       return null;
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   const updateStepsTracking = useCallback(async (steps: number, source: 'manual' | 'device' | 'gps' = 'manual', date: string = new Date().toLocaleDateString('en-CA')) => {
     if (!user || !hasFirebaseConfig) return;
@@ -97,7 +99,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline save fallback for Steps Tracking:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   const getWeeklyStepsTracking = useCallback(async () => {
     if (!user || !hasFirebaseConfig) return [];
@@ -117,7 +119,7 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for weekly Steps Tracking:', e);
       return [];
     }
-  }, [user?.id, userCol]);
+  }, [user, userCol, hasFirebaseConfig]);
 
   // ---- Sleep Tracking ----
   const getSleepTracking = useCallback(async (date: string = new Date().toLocaleDateString('en-CA')) => {
@@ -130,9 +132,9 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for Sleep Tracking:', e);
       return null;
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
-  const updateSleepTracking = useCallback(async (sleepData: any, date: string = new Date().toLocaleDateString('en-CA')) => {
+  const updateSleepTracking = useCallback(async (sleepData: LegacyRecord, date: string = new Date().toLocaleDateString('en-CA')) => {
     if (!user || !hasFirebaseConfig) return;
     try {
       const ref = doc(db, 'users', user.id, 'sleep_tracking', date);
@@ -145,7 +147,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline save fallback for Sleep Tracking:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   const getWeeklySleepTracking = useCallback(async () => {
     if (!user || !hasFirebaseConfig) return [];
@@ -165,7 +167,7 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for weekly Sleep Tracking:', e);
       return [];
     }
-  }, [user?.id, userCol]);
+  }, [user, userCol, hasFirebaseConfig]);
 
   // ---- Vital Stats ----
   const getLatestVitalStats = useCallback(async () => {
@@ -182,9 +184,9 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for Vital Stats:', e);
       return null;
     }
-  }, [user?.id, userCol]);
+  }, [user, userCol, hasFirebaseConfig]);
 
-  const saveVitalStats = useCallback(async (vitalData: any) => {
+  const saveVitalStats = useCallback(async (vitalData: LegacyRecord) => {
     if (!user || !hasFirebaseConfig) return;
     try {
       const id = new Date().toISOString();
@@ -198,7 +200,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline save fallback for Vital Stats:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   // ---- BMI Records ----
   const getBMIHistory = useCallback(async (limit: number = 10) => {
@@ -213,9 +215,9 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for BMI History:', e);
       return [];
     }
-  }, [user?.id, userCol]);
+  }, [user, userCol, hasFirebaseConfig]);
 
-  const saveBMIRecord = useCallback(async (bmiData: any) => {
+  const saveBMIRecord = useCallback(async (bmiData: LegacyRecord) => {
     if (!user || !hasFirebaseConfig) return;
     try {
       const id = new Date().toISOString();
@@ -229,7 +231,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline save fallback for BMI Record:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   // ---- Medications ----
   const getMedications = useCallback(async () => {
@@ -244,9 +246,9 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for Medications list:', e);
       return [];
     }
-  }, [user?.id, userCol]);
+  }, [user, userCol, hasFirebaseConfig]);
 
-  const addMedication = useCallback(async (medicationData: any) => {
+  const addMedication = useCallback(async (medicationData: LegacyRecord) => {
     if (!user || !hasFirebaseConfig) return;
     try {
       const id = 'med-' + Date.now();
@@ -261,7 +263,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline save fallback for Medication:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   const deleteMedication = useCallback(async (medicationId: string) => {
     if (!user || !hasFirebaseConfig) return;
@@ -271,7 +273,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline delete fallback for Medication:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   const getMedicationLogs = useCallback(async (date: string = new Date().toLocaleDateString('en-CA')) => {
     if (!user || !hasFirebaseConfig) return [];
@@ -285,7 +287,7 @@ export function useHealthData() {
       console.warn('Firestore offline fallback for Medication Logs:', e);
       return [];
     }
-  }, [user?.id, userCol]);
+  }, [user, userCol, hasFirebaseConfig]);
 
   const logMedicationTaken = useCallback(async (medicationId: string, date: string = new Date().toLocaleDateString('en-CA')) => {
     if (!user || !hasFirebaseConfig) return;
@@ -302,7 +304,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline save fallback for Medication Log:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   const removeMedicationLog = useCallback(async (medicationId: string, date: string = new Date().toLocaleDateString('en-CA')) => {
     if (!user || !hasFirebaseConfig) return;
@@ -313,7 +315,7 @@ export function useHealthData() {
     } catch (e) {
       console.warn('Firestore offline delete fallback for Medication Log:', e);
     }
-  }, [user?.id]);
+  }, [user, hasFirebaseConfig]);
 
   return {
     loading: false,
