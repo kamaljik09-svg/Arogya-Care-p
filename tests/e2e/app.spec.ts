@@ -28,7 +28,7 @@ async function agree(page: Page) {
   await page.getByLabel(/I agree to AarogyaCare/).check();
   await page.getByLabel('I am 18 or older.').check();
   await page.getByRole('button', { name: 'Agree and continue' }).click();
-  await expect(page.getByRole('heading', { name: 'Devices' })).toBeVisible();
+
 }
 
 // Test double for the sensor. It exists only in this test, never in the app.
@@ -54,6 +54,7 @@ test('consent is required and a Bluetooth reading is saved on desktop', async ({
   await page.goto('/devices');
   await expect(page.getByRole('heading', { name: 'Your health data, your choice' })).toBeVisible();
   await agree(page);
+  await expect(page.getByRole('heading', { name: 'Devices' })).toBeVisible();
   await expect(page.getByText('No readings saved yet.')).toBeVisible();
   await page.getByRole('button', { name: 'Connect a device' }).click();
   await expect(page.getByText(/72 bpm/).first()).toBeVisible();
@@ -99,8 +100,9 @@ test('core feature routes render at desktop resolutions without horizontal overf
   await page.goto('/dashboard');
   await expect(page.getByRole('heading', { name: 'Your health data, your choice' })).toBeVisible();
   await agree(page);
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 
-  const routes = ['/dashboard', '/bmi', '/water-tracker', '/medications', '/workout', '/mental-health', '/reports', '/devices', '/achievements', '/habit-tracker', '/ai-assistant', '/ai-mood-companion', '/emergency-contacts', '/doctor-booking', '/privacy', '/tools'];
+  const routes = ['/dashboard', '/bmi', '/water-tracker', '/medications', '/workout', '/menstruation', '/mental-health', '/reports', '/devices', '/achievements', '/habit-tracker', '/nearby', '/ai-assistant', '/ai-mood-companion', '/emergency-contacts', '/doctor-booking', '/blood', '/privacy', '/tools'];
   for (const width of [1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of routes) {
