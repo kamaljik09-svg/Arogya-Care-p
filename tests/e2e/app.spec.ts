@@ -72,6 +72,10 @@ test('AI sharing off blocks network calls, opt-in enables them, and withdrawal b
   await page.goto('/devices');
   await agree(page);
   await page.goto('/ai-assistant');
+  await page.getByLabel('Your message').fill('I have severe chest pain');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText(/112/).first()).toBeVisible();
+  expect(sent).toHaveLength(0);
   await page.getByLabel('Your message').fill('How can I sleep better?');
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByText(/AI sharing is off/).first()).toBeVisible();
@@ -107,6 +111,35 @@ test('download and delete the account', async ({ page }) => {
   await page.getByLabel('Type DELETE to confirm').fill('DELETE');
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await page.waitForURL('http://127.0.0.1:5173/');
+});
+
+
+test('email signup, password reset request, verification and login work in the Auth emulator', async ({ page }) => {
+  const email = `signup-${Date.now()}@example.com`;
+  await page.goto('/login?mode=signup');
+  await page.getByLabel('Name').fill('Arogya E2E');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.locator('form button.cta').click();
+  await expect(page.getByRole('status')).toContainText(/verification link/i);
+
+  const signed = await page.request.post(`${AUTH}/accounts:signInWithPassword?key=demo-key`, {
+    data: { email, password, returnSecureToken: true },
+  });
+  expect(signed.ok(), 'Auth emulator should allow issuing a token for the new account').toBeTruthy();
+  const { idToken } = await signed.json();
+  const verify = await page.request.post(`${AUTH}/accounts:update?key=demo-key`, {
+    data: { idToken, emailVerified: true, returnSecureToken: true },
+  });
+  expect(verify.ok(), 'Auth emulator should verify the email test account').toBeTruthy();
+
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: /forgot/i }).click();
+  await expect(page.getByRole('status')).toContainText(/reset link/i);
+  await page.getByLabel('Password').fill(password);
+  await page.locator('form button.cta').click();
+  await page.waitForURL('**/dashboard');
 });
 
 test('emergency pages remain accessible without optional health-data consent', async ({ page }) => {
