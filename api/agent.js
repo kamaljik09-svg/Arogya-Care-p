@@ -16,6 +16,21 @@ async function callOpenAI(messages) {
   return text;
 }
 const graph = buildGraph(callOpenAI);
+async function hasStoredAiConsent(req, uid) {
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+  const projectId = process.env.VITE_FIREBASE_PROJECT_ID;
+  if (!token || !projectId) return false;
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/users/${uid}/consents/current`;
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return false;
+    const fields = (await r.json()).fields || {};
+    return fields.aiSharing?.booleanValue === true && fields.healthData?.booleanValue === true;
+  } catch {
+    return false;
+  }
+}
+
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
@@ -25,6 +40,13 @@ export default async function handler(req, res) {
   const { question = '', mode = 'assistant', history, records, consent, data, heartRate, sessionSteps } = req.body || {};
   const q = String(question).slice(0, 1000).trim();
   if (!q) return res.status(400).json({ error: 'Type a question.' });
+  const hasPersonalRecords = records != null || data != null;
+  if (hasPersonalRecords && (consent !== true || !(await hasStoredAiConsent(req, user.localId)))) {
+    return res.status(403).json({ error: 'AI sharing consent is required before sending saved health records.' });
+  }
+  if (JSON.stringify({ history, records, data, heartRate, sessionSteps }).length > 12000) {
+    return res.status(413).json({ error: 'This request is too large. Send a shorter question or fewer records.' });
+  }
   if (!screen(q)) {
     if (limited(user.localId, 8)) return res.status(429).json({ error: 'Please wait a minute and try again.' });
     if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'The AI assistant is not configured yet.' });
