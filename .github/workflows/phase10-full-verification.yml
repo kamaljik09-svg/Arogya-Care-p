@@ -35,7 +35,7 @@ jobs:
       - name: Remove unused Firebase Admin SDK and apply safe audit updates
         run: |
           npm uninstall firebase-admin --package-lock-only
-          npm audit fix
+          npm audit fix || echo "Some advisories need a major-version decision; safe updates will still be committed."
       - name: Commit the lockfile and manifest remediation
         run: |
           if git diff --quiet -- package.json package-lock.json; then
