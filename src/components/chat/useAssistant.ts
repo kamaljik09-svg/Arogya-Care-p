@@ -10,7 +10,7 @@ type Report = { title: string; reportDate: string; tests: unknown[] };
 /** Chat state lives in memory only. It is gone when the page closes. */
 export function useAssistant(mode: 'assistant' | 'mood') {
   const { items: reports } = useRecords<Report>('reports', 3);
-  const { consent: privacyConsent } = useConsent();
+  const { consent: privacyConsent, loading: consentLoading } = useConsent();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -38,13 +38,14 @@ export function useAssistant(mode: 'assistant' | 'mood') {
   }
 
   return {
-    messages, busy, error, pending, hasReports: reports.length > 0, aiSharing: privacyConsent?.aiSharing === true,
+    messages, busy, error, pending, hasReports: reports.length > 0, aiSharing: privacyConsent?.aiSharing === true, consentLoading,
     send(text: string) {
       const q = text.trim().slice(0, 1000);
       if (!q || busy) return;
       setPending(''); push('user', q);
       const flag = screen(q); // urgent replies must not depend on the network
       if (flag) push('assistant', REPLIES[flag], flag);
+      else if (consentLoading) push('assistant', 'Checking your privacy choice. Please send again in a moment.', 'permission');
       else if (!privacyConsent?.aiSharing) push('assistant', 'AI sharing is off. Enable it from Privacy before sending a question to the AI service.', 'permission');
       else void ask(q);
     },
