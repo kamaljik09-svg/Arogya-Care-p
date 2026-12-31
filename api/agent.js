@@ -2,6 +2,7 @@
 import { getUser, limited } from './_lib/auth.js';
 import { buildGraph, cleanHistory } from './_lib/assistantGraph.js';
 import { screen } from './_lib/safety.js';
+import { hasPersonalHealthPayload } from './_lib/privacy.js';
 
 async function callOpenAI(messages) {
   const r = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -40,7 +41,7 @@ export default async function handler(req, res) {
   const { question = '', mode = 'assistant', history, records, consent, data, heartRate, sessionSteps } = req.body || {};
   const q = String(question).slice(0, 1000).trim();
   if (!q) return res.status(400).json({ error: 'Type a question.' });
-  const hasPersonalRecords = records != null || data != null;
+  const hasPersonalRecords = hasPersonalHealthPayload({ records, data, heartRate, sessionSteps });
   if (hasPersonalRecords && (consent !== true || !(await hasStoredAiConsent(req, user.localId)))) {
     return res.status(403).json({ error: 'AI sharing consent is required before sending saved health records.' });
   }
