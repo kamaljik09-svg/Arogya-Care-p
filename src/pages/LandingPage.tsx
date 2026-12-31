@@ -4,7 +4,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { FileText, HeartPulse, Droplet, Pill, Siren, Sparkles, Watch, ShieldCheck, Globe2, ChevronDown } from 'lucide-react';
+import { Activity, FileText, HeartPulse, Droplet, Pill, Siren, ShieldCheck, ChevronDown } from 'lucide-react';
 import { Scene, type SceneKind } from '../ui';
 import LanguagePicker from '../components/common/LanguagePicker';
 import { useLanguage } from '../hooks/useLanguage';
@@ -104,7 +104,7 @@ export default function LandingPage() {
       <div className="hm" ref={rootRef}>
         <nav aria-label={t('nav.main')}>
           <span className="brand">
-            <img src="/logo.svg" alt="" width={28} height={28} />
+            <span className="landing-brand-3d" aria-hidden="true"><Scene kind="heart" /></span>
             AarogyaCare
           </span>
           <span className="links">
@@ -231,10 +231,10 @@ export default function LandingPage() {
               <span className="sample-label">Illustrative preview</span>
             </div>
             <div className="day-board-grid">
-              <div className="day-board-item"><span className="day-icon"><Droplet size={20} /></span><span className="day-copy"><b>Hydration</b><small>Log water and review your weekly rhythm</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
-              <div className="day-board-item"><span className="day-icon"><Pill size={20} /></span><span className="day-copy"><b>Medicines</b><small>Keep your prescribed schedule organised</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
-              <div className="day-board-item"><span className="day-icon"><Activity size={20} /></span><span className="day-copy"><b>Sleep & activity</b><small>Review the routines you choose to track</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
-              <div className="day-board-item"><span className="day-icon"><FileText size={20} /></span><span className="day-copy"><b>Health reports</b><small>Keep important documents together</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
+              <div className="day-board-item"><span className="day-icon"><Scene kind="drop" /></span><span className="day-copy"><b>Hydration</b><small>Log water and review your weekly rhythm</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
+              <div className="day-board-item"><span className="day-icon"><Scene kind="capsule" /></span><span className="day-copy"><b>Medicines</b><small>Keep your prescribed schedule organised</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
+              <div className="day-board-item"><span className="day-icon"><Scene kind="dumbbell" /></span><span className="day-copy"><b>Sleep & activity</b><small>Review the routines you choose to track</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
+              <div className="day-board-item"><span className="day-icon"><Scene kind="report" /></span><span className="day-copy"><b>Health reports</b><small>Keep important documents together</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
             </div>
             <p className="board-disclaimer">Preview only. Your dashboard uses records saved to your account.</p>
           </motion.div>
@@ -280,17 +280,17 @@ export default function LandingPage() {
           <p className="sub">Clear controls over your records and accessible language support.</p>
           <div className="trust-grid">
             <div className="trust-card">
-              <ShieldCheck size={28} color="#2CE0C3" style={{ marginBottom: 12 }} />
+              <Scene kind="shield" />
               <h3>You own your records</h3>
               <p>Download or delete your health records anytime from the privacy panel.</p>
             </div>
             <div className="trust-card">
-              <Globe2 size={28} color="#2CE0C3" style={{ marginBottom: 12 }} />
+              <Scene kind="globe" />
               <h3>8 languages available</h3>
               <p>Switch languages seamlessly across login, emergency tools, and core care pages.</p>
             </div>
             <div className="trust-card">
-              <Siren size={28} color="#FF6B5C" style={{ marginBottom: 12 }} />
+              <Scene kind="emergency" />
               <h3>Direct emergency access</h3>
               <p>One-tap access to 112, 108, and Tele-MANAS 14416 when every second counts.</p>
             </div>

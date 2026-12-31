@@ -132,6 +132,14 @@ const art: Record<SceneKind, JSX.Element> = {
       <path d="M60 10 99 23v31c0 24-17 43-39 56C38 97 21 78 21 54V23z" fill="url(#s3-teal)" />
       <path d="M60 31v56m-20-28h40" stroke="#EAF5EF" strokeWidth="7" strokeLinecap="round" />
     </g>
+  ),
+  globe: (
+    <g filter="url(#s3-shadow)">
+      <circle cx="60" cy="57" r="39" fill="url(#s3-teal)" />
+      <path d="M22 57h76M60 18c-18 20-18 58 0 78M60 18c18 20 18 58 0 78" fill="none" stroke="#D6EEE4" strokeWidth="2.8" strokeOpacity=".8" />
+      <ellipse cx="60" cy="57" rx="18" ry="39" fill="none" stroke="#D6EEE4" strokeWidth="2.5" strokeOpacity=".75" />
+      <ellipse cx="60" cy="57" rx="39" ry="14" fill="none" stroke="#D6EEE4" strokeWidth="2.5" strokeOpacity=".75" />
+    </g>
   )
 };
 

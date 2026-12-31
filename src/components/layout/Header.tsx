@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useAuth } from '../../contexts/AuthContext';
 import LanguagePicker from '../common/LanguagePicker';
+import { Scene } from '../../ui';
 
 const links = [
   ['/dashboard', 'nav.dashboard'], ['/medications', 'nav.medications'], ['/emergency-contacts', 'nav.contacts'], ['/nearby', 'nav.nearby'],
@@ -29,7 +30,7 @@ const Header: React.FC = () => {
   return (
     <header className="app-header">
       <div className="bar">
-        <Link to="/dashboard" className="brand"><img src="/logo.svg" alt="" className="logo3d" /><span>AarogyaCare</span></Link>
+        <Link to="/dashboard" className="brand"><span className="app-brand-3d" aria-hidden="true"><Scene kind="heart" /></span><span>AarogyaCare</span></Link>
         <div className="tools">
           <a href="tel:112" className="sos">112</a>
           <LanguagePicker />

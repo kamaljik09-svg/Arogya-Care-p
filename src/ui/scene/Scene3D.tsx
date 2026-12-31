@@ -838,6 +838,42 @@ function Shield() {
   );
 }
 
+
+function Globe() {
+  const ref = useMotion((g, t) => {
+    g.rotation.y = t * 0.24;
+    g.rotation.x = 0.18 + Math.sin(t * 0.32) * 0.07;
+    g.position.y = Math.sin(t * 0.72) * 0.055;
+  });
+  return (
+    <group ref={ref}>
+      <mesh castShadow>
+        <sphereGeometry args={[0.92, 64, 48]} />
+        <Mat color="#176B78" metal={0.2} rough={0.25} clearcoat={0.95} />
+      </mesh>
+      <mesh rotation-x={Math.PI / 2}>
+        <torusGeometry args={[0.94, 0.018, 12, 80]} />
+        <Mat color="#B4D9D1" metal={0.34} rough={0.3} clearcoat={0.8} />
+      </mesh>
+      <mesh rotation-y={Math.PI / 2}>
+        <torusGeometry args={[0.94, 0.018, 12, 80]} />
+        <Mat color="#B4D9D1" metal={0.34} rough={0.3} clearcoat={0.8} />
+      </mesh>
+      <mesh rotation={[0.55, 0.3, 0.2]}>
+        <torusGeometry args={[0.94, 0.014, 10, 80]} />
+        <Mat color="#D3EAE1" metal={0.3} rough={0.3} clearcoat={0.8} />
+      </mesh>
+      {[[-0.48,0.3,0.72],[0.38,-0.12,0.82],[0.08,0.68,0.58]].map(([x,y,z],i)=>(
+        <mesh key={i} position={[x,y,z]}>
+          <sphereGeometry args={[0.07,20,20]} />
+          <Mat color="#E6F4E9" emissive="#B6F4DE" emissiveIntensity={0.12} />
+        </mesh>
+      ))}
+      <ShadowDisc y={-1.18} scale={1.1} />
+    </group>
+  );
+}
+
 const models: Record<SceneKind, () => JSX.Element> = {
   heart: Heart,
   drop: Drop,
@@ -856,6 +892,7 @@ const models: Record<SceneKind, () => JSX.Element> = {
   calendar: Calendar,
   trophy: Trophy,
   shield: Shield,
+  globe: Globe,
 };
 
 /** Combines scroll rotation and pointer parallax so the 3D scene responds naturally to movement. */

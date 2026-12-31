@@ -72,7 +72,7 @@ export const Modal = ({ open, title, onClose, children }: { open: boolean; title
   );
 };
 
-export type SceneKind = 'heart' | 'drop' | 'capsule' | 'moon' | 'lungs' | 'brain' | 'hospital' | 'blood' | 'watch' | 'cycle' | 'dumbbell' | 'flame' | 'report' | 'emergency' | 'calendar' | 'trophy' | 'shield';
+export type SceneKind = 'heart' | 'drop' | 'capsule' | 'moon' | 'lungs' | 'brain' | 'hospital' | 'blood' | 'watch' | 'cycle' | 'dumbbell' | 'flame' | 'report' | 'emergency' | 'calendar' | 'trophy' | 'shield' | 'globe';
 
 const Scene3D = lazy(() => import('./scene/Scene3D'));
 
