@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button, Card, Field, Modal, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 import { useAuth } from '../contexts/AuthContext';
