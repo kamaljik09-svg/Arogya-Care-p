@@ -40,12 +40,20 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   const act = async (p: Promise<{ success: boolean; error?: string; message?: string }>) => {
-    setBusy(true); setNote('');
-    const r = await p;
-    const raw = r.error || r.message;
-    setNote(raw ? known[raw] ?? 'auth.generic' : '');
-    setBusy(false);
-    return r.success;
+    if (busy) return false;
+    setBusy(true);
+    setNote('');
+    try {
+      const r = await p;
+      const raw = r.error || r.message;
+      setNote(raw ? known[raw] ?? 'auth.generic' : '');
+      return r.success;
+    } catch {
+      setNote('auth.generic');
+      return false;
+    } finally {
+      setBusy(false);
+    }
   };
   const go = (m: Mode) => { setMode(m); setSent(false); setNote(''); setF(v => ({ ...v, code: '' })); };
 
@@ -67,7 +75,7 @@ export default function LoginPage() {
   return (
     <div className="lp auth">
       <aside aria-hidden="true"><Scene kind="heart" /></aside>
-      <motion.main initial={still ? false : { opacity: 0, rotateY: -14, x: 24 }} animate={{ opacity: 1, rotateY: 0, x: 0 }} transition={{ duration: 0.6 }} className="w-full max-w-sm mx-auto p-5">
+      <motion.main initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="w-full max-w-sm mx-auto p-5">
         <div className="flex flex-wrap justify-between items-center gap-3">
           <Link to="/" className="brand font-bold min-h-[44px]"><img src="/logo.svg" alt="" className="logo3d" />AarogyaCare</Link>
           <LanguagePicker />
