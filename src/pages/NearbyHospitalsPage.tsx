@@ -67,7 +67,8 @@ export default function NearbyHospitalsPage() {
     try {
       const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=5&q=${encodeURIComponent(text.trim())}`);
       if (!r.ok) throw new Error();
-      setAreas((await r.json()).map((a: any) => ({ label: a.display_name, lat: Number(a.lat), lng: Number(a.lon) })));
+      const results = await r.json() as Array<{ display_name: string; lat: string; lon: string }>;
+      setAreas(results.map(a => ({ label: a.display_name, lat: Number(a.lat), lng: Number(a.lon) })));
     } catch { setProblem('Area search failed. Try again.'); }
   };
 
