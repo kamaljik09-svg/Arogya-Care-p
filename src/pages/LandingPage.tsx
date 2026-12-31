@@ -4,7 +4,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { FileText, HeartPulse, Pill, ShieldCheck, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Scene, type SceneKind } from '../ui';
 import LanguagePicker from '../components/common/LanguagePicker';
 import { useLanguage } from '../hooks/useLanguage';
@@ -135,7 +135,7 @@ export default function LandingPage() {
                 <Link to="/tools" className="btn line">{t('public.tools')}</Link>
               </div>
               <div className="hero-assurance">
-                <ShieldCheck size={17} />
+                <span className="hero-assurance-scene"><Scene kind="shield" /></span>
                 <span>Private by design. Built for everyday care.</span>
               </div>
             </div>
@@ -155,10 +155,10 @@ export default function LandingPage() {
 
         <section className="care-ribbon" aria-label="AarogyaCare essentials">
           <div className="care-ribbon-inner">
-            <div className="ribbon-item"><HeartPulse /><span><b>Daily health</b><small>Keep routines in view</small></span></div>
-            <div className="ribbon-item"><Pill /><span><b>Medication care</b><small>Keep doses organised</small></span></div>
-            <div className="ribbon-item"><FileText /><span><b>Health records</b><small>Your reports in one place</small></span></div>
-            <div className="ribbon-item"><ShieldCheck /><span><b>Privacy controls</b><small>Stay in control of your data</small></span></div>
+            <div className="ribbon-item"><span className="ribbon-scene"><Scene kind="heart" /></span><span><b>Daily health</b><small>Keep routines in view</small></span></div>
+            <div className="ribbon-item"><span className="ribbon-scene"><Scene kind="capsule" /></span><span><b>Medication care</b><small>Keep doses organised</small></span></div>
+            <div className="ribbon-item"><span className="ribbon-scene"><Scene kind="report" /></span><span><b>Health records</b><small>Your reports in one place</small></span></div>
+            <div className="ribbon-item"><span className="ribbon-scene"><Scene kind="shield" /></span><span><b>Privacy controls</b><small>Stay in control of your data</small></span></div>
           </div>
         </section>
 
