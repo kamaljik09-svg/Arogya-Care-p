@@ -51,7 +51,7 @@ export default function ChatPanel({ mode, intro, compact = false }: { mode: 'ass
   return (
     <div className="flex flex-col gap-3 min-h-0 flex-1">
       <p className="text-sm">{intro} It does not diagnose or set doses. Emergency: <a className="underline" href="tel:112">112</a>, ambulance <a className="underline" href="tel:108">108</a>, Tele-MANAS <a className="underline" href="tel:14416">14416</a>.</p>
-      {!chat.aiSharing && <p className="text-sm" role="status">AI sharing is off. Emergency questions still receive an on-device safety response. To use the AI service, <Link className="underline font-semibold" to="/privacy">enable AI sharing in Privacy</Link>.</p>}
+      {!chat.aiSharing && !chat.consentLoading && <p className="text-sm" role="status">AI sharing is off. Emergency questions still receive an on-device safety response. To use the AI service, <Link className="underline font-semibold" to="/privacy">enable AI sharing in Privacy</Link>.</p>}
       <div ref={list} className={`space-y-2 overflow-y-auto ${compact ? 'flex-1 min-h-0' : 'h-[45vh]'}`} aria-live="polite">
         {!chat.messages.length && <p className="text-sm opacity-70">No messages yet. This chat is not saved.</p>}
         {chat.messages.map((m) => (
