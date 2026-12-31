@@ -1,9 +1,5 @@
 import { Link } from 'react-router-dom';
 import { motion, MotionConfig } from 'framer-motion';
-import {
-  Activity, Award, Bluetooth, Brain, CalendarCheck, Droplet, FileText,
-  Flame, HeartPulse, MapPin, PhoneCall, Pill, Shield, Smile, Sparkles, Timer,
-} from 'lucide-react';
 import { WeekBars, QuickWater } from '../components/dashboard/Insights';
 import Tracker, { dateF, day, Rec } from '../components/dashboard/Tracker';
 import { Card, Page, Scene } from '../ui';
@@ -17,33 +13,33 @@ const groups = [
   {
     titleKey: 'dash.catDaily',
     items: [
-      { to: '/water-tracker', labelKey: 'nav.water', desc: 'Daily hydration & 7-day goal', Icon: Droplet },
-      { to: '/medications', labelKey: 'nav.medications', desc: 'Dose schedule & alerts', Icon: Pill },
-      { to: '/bmi', labelKey: 'nav.bmi', desc: 'BMI, BP, heart rate & temp', Icon: Activity },
-      { to: '/workout', labelKey: 'nav.workout', desc: 'Exercise timer & meal ideas', Icon: Timer },
-      { to: '/mental-health', labelKey: 'nav.mind', desc: 'Breathing, yoga & journal', Icon: Brain },
-      { to: '/menstruation', labelKey: 'nav.cycle', desc: 'Flow, symptoms & estimates', Icon: HeartPulse },
-      { to: '/habit-tracker', labelKey: 'nav.habits', desc: 'Streaks & 4-week consistency', Icon: Flame },
+      { to: '/water-tracker', labelKey: 'nav.water', desc: 'Daily hydration & 7-day goal', scene: 'drop' },
+      { to: '/medications', labelKey: 'nav.medications', desc: 'Dose schedule & alerts', scene: 'capsule' },
+      { to: '/bmi', labelKey: 'nav.bmi', desc: 'BMI, BP, heart rate & temp', scene: 'heart' },
+      { to: '/workout', labelKey: 'nav.workout', desc: 'Exercise timer & meal ideas', scene: 'dumbbell' },
+      { to: '/mental-health', labelKey: 'nav.mind', desc: 'Breathing, yoga & journal', scene: 'lungs' },
+      { to: '/menstruation', labelKey: 'nav.cycle', desc: 'Flow, symptoms & estimates', scene: 'cycle' },
+      { to: '/habit-tracker', labelKey: 'nav.habits', desc: 'Streaks & 4-week consistency', scene: 'flame' },
     ],
   },
   {
     titleKey: 'dash.catClinical',
     items: [
-      { to: '/reports', labelKey: 'nav.reports', desc: 'Upload & understand lab values', Icon: FileText },
-      { to: '/nearby', labelKey: 'nav.nearby', desc: 'Find nearby care centers', Icon: MapPin },
-      { to: '/blood', labelKey: 'nav.blood', desc: 'Reviewed donor requests', Icon: Droplet },
-      { to: '/emergency-contacts', labelKey: 'nav.contacts', desc: 'Quick SOS & family alerts', Icon: PhoneCall },
-      { to: '/doctor-booking', labelKey: 'nav.booking', desc: 'Personal visit diary', Icon: CalendarCheck },
+      { to: '/reports', labelKey: 'nav.reports', desc: 'Upload & understand lab values', scene: 'report' },
+      { to: '/nearby', labelKey: 'nav.nearby', desc: 'Find nearby care centers', scene: 'hospital' },
+      { to: '/blood', labelKey: 'nav.blood', desc: 'Reviewed donor requests', scene: 'blood' },
+      { to: '/emergency-contacts', labelKey: 'nav.contacts', desc: 'Quick SOS & family alerts', scene: 'emergency' },
+      { to: '/doctor-booking', labelKey: 'nav.booking', desc: 'Personal visit diary', scene: 'calendar' },
     ],
   },
   {
     titleKey: 'dash.catTools',
     items: [
-      { to: '/ai-assistant', labelKey: 'nav.assistant', desc: 'Ask everyday health questions', Icon: Sparkles },
-      { to: '/ai-mood-companion', labelKey: 'nav.mood', desc: 'Supportive daily check-ins', Icon: Smile },
-      { to: '/devices', labelKey: 'nav.devices', desc: 'Bluetooth heart rate sync', Icon: Bluetooth },
-      { to: '/achievements', labelKey: 'nav.achievements', desc: 'Badges & milestones', Icon: Award },
-      { to: '/privacy', labelKey: 'nav.privacy', desc: 'Export or delete records', Icon: Shield },
+      { to: '/ai-assistant', labelKey: 'nav.assistant', desc: 'Ask everyday health questions', scene: 'brain' },
+      { to: '/ai-mood-companion', labelKey: 'nav.mood', desc: 'Supportive daily check-ins', scene: 'moon' },
+      { to: '/devices', labelKey: 'nav.devices', desc: 'Bluetooth heart rate sync', scene: 'watch' },
+      { to: '/achievements', labelKey: 'nav.achievements', desc: 'Badges & milestones', scene: 'trophy' },
+      { to: '/privacy', labelKey: 'nav.privacy', desc: 'Export or delete records', scene: 'shield' },
     ],
   },
 ] as const;
@@ -118,10 +114,10 @@ export default function Dashboard() {
             >
               <div className="dash-section-heading"><div><span className="dash-eyebrow">YOUR CARE TOOLS</span><h2>{t(group.titleKey)}</h2></div><span className="dash-section-count">{String(group.items.length).padStart(2, '0')} TOOLS</span></div>
               <div className="dash-tool-grid">
-                {group.items.map(({ to, labelKey, desc, Icon }) => (
+                {group.items.map(({ to, labelKey, desc, scene }) => (
                   <motion.div key={to} whileHover={{ y: -4 }} whileTap={{ scale: 0.985 }}>
                     <Link to={to} className="ui-card dash-tool-card">
-                      <span className="dash-tool-icon"><Icon size={21} strokeWidth={1.8} /></span>
+                      <span className="dash-tool-icon"><Scene kind={scene} /></span>
                       <span>
                         <span className="dash-tool-title">{t(labelKey)}</span>
                         <span className="dash-tool-desc">{desc}</span><span className="dash-tool-arrow" aria-hidden="true">↗</span>

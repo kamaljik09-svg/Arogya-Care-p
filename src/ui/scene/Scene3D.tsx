@@ -577,6 +577,267 @@ function Cycle() {
   );
 }
 
+
+function Dumbbell() {
+  const ref = useMotion((g, t) => {
+    g.rotation.z = Math.sin(t * 0.42) * 0.18;
+    g.rotation.y = Math.sin(t * 0.55) * 0.46;
+    g.position.y = Math.sin(t * 1.1) * 0.07;
+  });
+  return (
+    <group ref={ref}>
+      <mesh rotation-z={-Math.PI / 2}>
+        <cylinderGeometry args={[0.075, 0.075, 1.65, 32]} />
+        <Mat color="#BFC9C6" metal={0.72} rough={0.22} clearcoat={0.9} />
+      </mesh>
+      {[-1, 1].map(side => (
+        <group key={side} position-x={side * 0.76}>
+          <mesh rotation-z={-Math.PI / 2}>
+            <cylinderGeometry args={[0.34, 0.34, 0.2, 48]} />
+            <Mat color="#243C39" metal={0.42} rough={0.28} clearcoat={0.85} />
+          </mesh>
+          <mesh position-x={side * 0.13} rotation-z={-Math.PI / 2}>
+            <cylinderGeometry args={[0.25, 0.25, 0.09, 48]} />
+            <Mat color="#0E7C6B" metal={0.25} rough={0.24} clearcoat={0.95} />
+          </mesh>
+        </group>
+      ))}
+      <ShadowDisc y={-0.62} scale={1.55} />
+    </group>
+  );
+}
+
+function Flame() {
+  const outer = useGeometry(() => {
+    const s = new THREE.Shape();
+    s.moveTo(0, -1.05);
+    s.bezierCurveTo(-0.7, -0.82, -0.86, -0.12, -0.45, 0.42);
+    s.bezierCurveTo(-0.5, 0.04, -0.2, 0.24, -0.08, 0.78);
+    s.bezierCurveTo(0.02, 0.34, 0.6, 0.28, 0.42, 1.12);
+    s.bezierCurveTo(1.08, 0.58, 0.9, -0.56, 0, -1.05);
+    return extrude(s, 0.22);
+  });
+  const inner = useGeometry(() => {
+    const s = new THREE.Shape();
+    s.moveTo(0, -0.76);
+    s.bezierCurveTo(-0.32, -0.58, -0.33, -0.15, -0.09, 0.18);
+    s.bezierCurveTo(-0.06, -0.02, 0.21, 0.16, 0.18, 0.64);
+    s.bezierCurveTo(0.56, 0.18, 0.36, -0.48, 0, -0.76);
+    return extrude(s, 0.12);
+  });
+  const ref = useMotion((g, t) => {
+    const pulse = 1 + Math.sin(t * 3.2) * 0.035;
+    g.scale.set(pulse, 1 + Math.sin(t * 2.6) * 0.045, pulse);
+    g.rotation.y = Math.sin(t * 0.48) * 0.16;
+  });
+  return (
+    <group ref={ref}>
+      <mesh geometry={outer} castShadow>
+        <Mat color="#C93B2B" rough={0.2} clearcoat={0.85} emissive="#7E170F" emissiveIntensity={0.12} />
+      </mesh>
+      <mesh geometry={inner} position={[0, -0.12, 0.2]}>
+        <Mat color="#FFC06B" rough={0.2} clearcoat={0.8} emissive="#FF7A24" emissiveIntensity={0.16} />
+      </mesh>
+      <ShadowDisc y={-1.1} />
+    </group>
+  );
+}
+
+function Report() {
+  const ref = useMotion((g, t) => {
+    g.rotation.y = Math.sin(t * 0.42) * 0.22;
+    g.rotation.x = -0.08 + Math.sin(t * 0.35) * 0.05;
+    g.position.y = Math.sin(t * 0.9) * 0.06;
+  });
+  return (
+    <group ref={ref}>
+      <mesh position={[0, 0, -0.06]} castShadow>
+        <boxGeometry args={[1.72, 2.25, 0.16]} />
+        <Mat color="#F6F3EA" rough={0.43} clearcoat={0.22} />
+      </mesh>
+      <mesh position={[0, 0.82, 0.035]}>
+        <boxGeometry args={[1.72, 0.42, 0.035]} />
+        <Mat color="#A92330" rough={0.32} clearcoat={0.5} />
+      </mesh>
+      {[-0.52, -0.28, -0.04].map((y, i) => (
+        <mesh key={y} position={[-0.17, y, 0.055]}>
+          <boxGeometry args={[0.92 - i * 0.12, 0.055, 0.035]} />
+          <Mat color="#A8B6B0" rough={0.55} clearcoat={0.1} />
+        </mesh>
+      ))}
+      <mesh position={[0.48, -0.42, 0.07]}>
+        <boxGeometry args={[0.52, 0.58, 0.04]} />
+        <Mat color="#E5ECE8" rough={0.48} clearcoat={0.2} />
+      </mesh>
+      {[0, 1, 2, 3].map(i => (
+        <mesh key={i} position={[0.34 + i * 0.1, -0.58 + i * 0.07, 0.1]}>
+          <boxGeometry args={[0.045, 0.2 + i * 0.09, 0.035]} />
+          <Mat color={i === 3 ? "#A92330" : "#2B806D"} rough={0.35} clearcoat={0.5} />
+        </mesh>
+      ))}
+      <mesh position={[-0.58, 0.82, 0.08]}>
+        <boxGeometry args={[0.17, 0.17, 0.04]} />
+        <Mat color="#FFF4F1" rough={0.3} />
+      </mesh>
+      <mesh position={[-0.58, 0.82, 0.11]}>
+        <boxGeometry args={[0.1, 0.025, 0.02]} />
+        <Mat color="#A92330" />
+      </mesh>
+      <mesh position={[-0.58, 0.82, 0.11]}>
+        <boxGeometry args={[0.025, 0.1, 0.02]} />
+        <Mat color="#A92330" />
+      </mesh>
+      <ShadowDisc y={-1.38} scale={1.1} />
+    </group>
+  );
+}
+
+function Emergency() {
+  const ref = useMotion((g, t) => {
+    const p = (t % 1.15) / 1.15;
+    const beat = Math.exp(-(((p - 0.14) / 0.07) ** 2)) + 0.5 * Math.exp(-(((p - 0.33) / 0.06) ** 2));
+    g.scale.setScalar(1 + beat * 0.045);
+    g.rotation.y = Math.sin(t * 0.45) * 0.14;
+  });
+  return (
+    <group>
+      <group ref={ref}>
+        <mesh castShadow>
+          <boxGeometry args={[1.72, 1.25, 0.72]} />
+          <Mat color="#F5F0E8" rough={0.24} clearcoat={0.72} />
+        </mesh>
+        <mesh position={[0, 0.72, 0]}>
+          <boxGeometry args={[0.78, 0.22, 0.78]} />
+          <Mat color="#D9E2DC" metal={0.12} rough={0.25} />
+        </mesh>
+        <mesh position={[0, 0.15, 0.38]}>
+          <boxGeometry args={[0.82, 0.2, 0.08]} />
+          <Mat color="#A92330" rough={0.22} clearcoat={0.9} emissive="#8C1325" emissiveIntensity={0.18} />
+        </mesh>
+        <mesh position={[0, 0.15, 0.44]}>
+          <boxGeometry args={[0.2, 0.82, 0.08]} />
+          <Mat color="#A92330" rough={0.22} clearcoat={0.9} emissive="#8C1325" emissiveIntensity={0.18} />
+        </mesh>
+      </group>
+      <ShadowDisc y={-1.1} scale={1.2} />
+    </group>
+  );
+}
+
+function Calendar() {
+  const ref = useMotion((g, t) => {
+    g.rotation.y = Math.sin(t * 0.38) * 0.2;
+    g.rotation.x = Math.sin(t * 0.3) * 0.055;
+    g.position.y = Math.sin(t * 0.82) * 0.055;
+  });
+  return (
+    <group ref={ref}>
+      <mesh castShadow>
+        <boxGeometry args={[1.82, 1.85, 0.18]} />
+        <Mat color="#F4F2EA" rough={0.34} clearcoat={0.42} />
+      </mesh>
+      <mesh position={[0, 0.66, 0.12]}>
+        <boxGeometry args={[1.84, 0.48, 0.08]} />
+        <Mat color="#0E7C6B" rough={0.25} clearcoat={0.72} />
+      </mesh>
+      {[-0.55, -0.2, 0.15, 0.5].map((x, i) => (
+        <mesh key={i} position={[x, 1.0, 0.08]}>
+          <torusGeometry args={[0.105, 0.035, 10, 24]} />
+          <Mat color="#B7C6BE" metal={0.62} rough={0.2} />
+        </mesh>
+      ))}
+      {[-0.42, -0.05, 0.32].flatMap((y, row) =>
+        [-0.56, -0.19, 0.18, 0.55].map((x, col) => (
+          <mesh key={String(row)+":"+String(col)} position={[x, y, 0.13]}>
+            <cylinderGeometry args={[0.065, 0.065, 0.035, 18]} />
+            <Mat color={row === 1 && col === 2 ? "#A92330" : "#7F978D"} rough={0.3} clearcoat={0.35} />
+          </mesh>
+        ))
+      )}
+      <ShadowDisc y={-1.18} scale={1.1} />
+    </group>
+  );
+}
+
+function Trophy() {
+  const ref = useMotion((g, t) => {
+    g.rotation.y = Math.sin(t * 0.48) * 0.28;
+    g.rotation.z = Math.sin(t * 0.34) * 0.045;
+    g.position.y = Math.sin(t * 0.9) * 0.055;
+  });
+  const cup = useGeometry(() => new THREE.LatheGeometry([
+    new THREE.Vector2(0.18, -0.72), new THREE.Vector2(0.28, -0.56),
+    new THREE.Vector2(0.46, -0.08), new THREE.Vector2(0.52, 0.43),
+    new THREE.Vector2(0.48, 0.55), new THREE.Vector2(0.35, 0.5),
+    new THREE.Vector2(0.25, 0.0), new THREE.Vector2(0.18, -0.35),
+  ], 48));
+  return (
+    <group ref={ref}>
+      <mesh geometry={cup} position-y={0.42} castShadow>
+        <Mat color="#D9A94F" metal={0.72} rough={0.2} clearcoat={0.95} />
+      </mesh>
+      {[-1, 1].map(s => (
+        <mesh key={s} position={[s * 0.55, 0.65, 0]} rotation-z={s * 0.18}>
+          <torusGeometry args={[0.25, 0.065, 16, 40, Math.PI]} />
+          <Mat color="#E9C16A" metal={0.68} rough={0.22} clearcoat={0.9} />
+        </mesh>
+      ))}
+      <mesh position-y={-0.38}>
+        <cylinderGeometry args={[0.12, 0.16, 0.48, 32]} />
+        <Mat color="#C18D37" metal={0.72} rough={0.22} />
+      </mesh>
+      <mesh position-y={-0.7}>
+        <cylinderGeometry args={[0.48, 0.48, 0.17, 40]} />
+        <Mat color="#B98532" metal={0.7} rough={0.2} clearcoat={0.95} />
+      </mesh>
+      <mesh position={[0, 0.48, 0.51]}>
+        <dodecahedronGeometry args={[0.18, 0]} />
+        <Mat color="#FFF0BD" metal={0.35} rough={0.16} emissive="#D7A13A" emissiveIntensity={0.15} />
+      </mesh>
+      <ShadowDisc y={-0.86} />
+    </group>
+  );
+}
+
+function Shield() {
+  const geo = useGeometry(() => {
+    const s = new THREE.Shape();
+    s.moveTo(0, 1.08);
+    s.bezierCurveTo(0.42, 0.82, 0.76, 0.75, 0.9, 0.72);
+    s.lineTo(0.82, -0.06);
+    s.bezierCurveTo(0.74, -0.6, 0.3, -0.98, 0, -1.16);
+    s.bezierCurveTo(-0.3, -0.98, -0.74, -0.6, -0.82, -0.06);
+    s.lineTo(-0.9, 0.72);
+    s.bezierCurveTo(-0.76, 0.75, -0.42, 0.82, 0, 1.08);
+    return extrude(s, 0.25);
+  });
+  const ref = useMotion((g, t) => {
+    g.rotation.y = Math.sin(t * 0.4) * 0.2;
+    g.rotation.x = Math.sin(t * 0.33) * 0.06;
+    g.position.y = Math.sin(t * 0.88) * 0.05;
+  });
+  return (
+    <group ref={ref}>
+      <mesh geometry={geo} castShadow>
+        <Mat color="#0E7C6B" rough={0.22} clearcoat={0.88} metal={0.12} />
+      </mesh>
+      <mesh position={[0, 0.08, 0.18]}>
+        <torusGeometry args={[0.42, 0.035, 12, 48]} />
+        <Mat color="#BDE8D6" metal={0.25} rough={0.22} clearcoat={0.8} />
+      </mesh>
+      <mesh position={[0, 0.02, 0.2]}>
+        <boxGeometry args={[0.09, 0.55, 0.06]} />
+        <Mat color="#F2F6ED" rough={0.24} />
+      </mesh>
+      <mesh position={[0, 0.02, 0.2]}>
+        <boxGeometry args={[0.55, 0.09, 0.06]} />
+        <Mat color="#F2F6ED" rough={0.24} />
+      </mesh>
+      <ShadowDisc y={-1.38} />
+    </group>
+  );
+}
+
 const models: Record<SceneKind, () => JSX.Element> = {
   heart: Heart,
   drop: Drop,
@@ -588,6 +849,13 @@ const models: Record<SceneKind, () => JSX.Element> = {
   blood: Blood,
   watch: Watch,
   cycle: Cycle,
+  dumbbell: Dumbbell,
+  flame: Flame,
+  report: Report,
+  emergency: Emergency,
+  calendar: Calendar,
+  trophy: Trophy,
+  shield: Shield,
 };
 
 /** Combines scroll rotation and pointer parallax so the 3D scene responds naturally to movement. */

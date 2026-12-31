@@ -79,7 +79,60 @@ const art: Record<SceneKind, JSX.Element> = {
       <path d="M60 46v13l9 7" fill="none" stroke="var(--danger)" strokeWidth="3.5" strokeLinecap="round" />
     </g>
   ),
-  cycle: <g filter="url(#s3-shadow)">{beads}</g>,
+  cycle: <g filter="url(#s3-shadow)">{beads}</g>,,
+  dumbbell: (
+    <g filter="url(#s3-shadow)">
+      <path d="M25 55h70" stroke="#78958A" strokeWidth="9" strokeLinecap="round" />
+      <rect x="17" y="37" width="13" height="44" rx="5" fill="url(#s3-teal)" />
+      <rect x="90" y="37" width="13" height="44" rx="5" fill="url(#s3-teal)" />
+      <rect x="8" y="45" width="10" height="28" rx="4" fill="#193A34" />
+      <rect x="102" y="45" width="10" height="28" rx="4" fill="#193A34" />
+    </g>
+  ),
+  flame: (
+    <g filter="url(#s3-shadow)">
+      <path d="M60 109C21 88 36 54 52 35c-1 20 13 23 13 23 13-18 8-36 5-43 34 22 43 59 20 84-9 9-20 13-30 10z" fill="url(#s3-red)" />
+      <path d="M61 98c-17-11-10-30-1-41 1 12 10 15 12 22 5-7 5-14 4-18 22 22 9 40-15 37z" fill="#F8BB65" />
+    </g>
+  ),
+  report: (
+    <g filter="url(#s3-shadow)">
+      <path d="M30 12h44l17 17v78H30z" fill="url(#s3-pale)" />
+      <path d="M74 12v19h17" fill="#9EAEA7" />
+      <path d="M39 48h42M39 58h32M39 68h28" stroke="#81958B" strokeWidth="4" strokeLinecap="round" />
+      <path d="M42 90V78m12 12V72m12 18V82m12 8V63" stroke="#A92330" strokeWidth="5" strokeLinecap="round" />
+    </g>
+  ),
+  emergency: (
+    <g filter="url(#s3-shadow)">
+      <rect x="18" y="33" width="84" height="62" rx="13" fill="url(#s3-pale)" />
+      <path d="M43 34v-8h34v8" fill="none" stroke="#9EAEA7" strokeWidth="7" strokeLinecap="round" />
+      <path d="M54 47h12v13h13v12H66v13H54V72H41V60h13z" fill="url(#s3-red)" />
+    </g>
+  ),
+  calendar: (
+    <g filter="url(#s3-shadow)">
+      <rect x="19" y="26" width="82" height="76" rx="10" fill="url(#s3-pale)" />
+      <path d="M19 43h82" stroke="#0E7C6B" strokeWidth="14" />
+      <path d="M39 17v20M81 17v20" stroke="#AABCB3" strokeWidth="6" strokeLinecap="round" />
+      <circle cx="43" cy="59" r="4" fill="#78958A"/><circle cx="61" cy="59" r="4" fill="#78958A"/><circle cx="79" cy="59" r="4" fill="#78958A"/>
+      <circle cx="43" cy="74" r="4" fill="#78958A"/><circle cx="61" cy="74" r="4" fill="#78958A"/><circle cx="79" cy="74" r="4" fill="#A92330"/>
+    </g>
+  ),
+  trophy: (
+    <g filter="url(#s3-shadow)">
+      <path d="M35 21h50v20c0 24-10 36-25 36S35 65 35 41z" fill="#D7A84D" />
+      <path d="M35 31H20v9c0 18 11 25 24 23M85 31h15v9c0 18-11 25-24 23" fill="none" stroke="#BE8D38" strokeWidth="7" strokeLinecap="round" />
+      <path d="M55 77h10v17H55zM39 97h42v9H39z" fill="#B98532" />
+      <path d="m60 32 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFF1C2" />
+    </g>
+  ),
+  shield: (
+    <g filter="url(#s3-shadow)">
+      <path d="M60 10 99 23v31c0 24-17 43-39 56C38 97 21 78 21 54V23z" fill="url(#s3-teal)" />
+      <path d="M60 31v56m-20-28h40" stroke="#EAF5EF" strokeWidth="7" strokeLinecap="round" />
+    </g>
+  )
 };
 
 export default function Still({ kind }: { kind: SceneKind }) {

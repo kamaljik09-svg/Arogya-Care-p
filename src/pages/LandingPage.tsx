@@ -4,7 +4,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Activity, FileText, HeartPulse, Droplet, Pill, Siren, Sparkles, Watch, ShieldCheck, Globe2, ChevronDown } from 'lucide-react';
+import { FileText, HeartPulse, Droplet, Pill, Siren, Sparkles, Watch, ShieldCheck, Globe2, ChevronDown } from 'lucide-react';
 import { Scene, type SceneKind } from '../ui';
 import LanguagePicker from '../components/common/LanguagePicker';
 import { useLanguage } from '../hooks/useLanguage';
@@ -22,12 +22,12 @@ const worlds: readonly { kind: SceneKind; label: string; title: string; body: st
   { kind: 'brain', label: 'AI Coach', title: 'Wellness assistant', body: 'Ask everyday health questions in plain language.' },
 ];
 
-const features = [
-  [Sparkles, 'Daily vitals & habits', 'Log water, sleep, steps, BMI, blood pressure, and 4-week habit streaks in one place.'],
-  [FileText, 'Health report reader', 'Upload a PDF or photo report, confirm extracted values, and read plain-language explanations.'],
-  [Siren, 'Emergency SOS & hospitals', 'One-tap 112 or 108 calling, emergency contacts, and an interactive nearby hospitals map.'],
-  [Droplet, 'Blood donor network', 'Submit or respond to blood requests reviewed before donors see them.'],
-  [Watch, 'Bluetooth heart rate & AI', 'Connect supported Bluetooth heart-rate devices, plus AI wellness & mood support.'],
+const features: readonly [SceneKind, string, string][] = [
+  ['drop', 'Daily vitals & habits', 'Log water, sleep, steps, BMI, blood pressure, and 4-week habit streaks in one place.'],
+  ['report', 'Health report reader', 'Upload a PDF or photo report, confirm extracted values, and read plain-language explanations.'],
+  ['emergency', 'Emergency SOS & hospitals', 'One-tap 112 or 108 calling, emergency contacts, and an interactive nearby hospitals map.'],
+  ['blood', 'Blood donor network', 'Submit or respond to blood requests reviewed before donors see them.'],
+  ['watch', 'Bluetooth heart rate & AI', 'Connect supported Bluetooth heart-rate devices, plus AI wellness & mood support.'],
 ] as const;
 
 const steps = [
@@ -166,10 +166,10 @@ export default function LandingPage() {
           <h2>{t('lp.whyTitle')}</h2>
           <p className="sub">{t('lp.whySub')}</p>
           <div className="bento">
-            {features.map(([Icon, title, body], i) => (
+            {features.map(([kind, title, body], i) => (
               <motion.div key={title} className="hm-tile" {...pop(i % 3)}>
                 <div className="hm-tile-content">
-                  <Icon />
+                  <Scene kind={kind} />
                   <h3>{title}</h3>
                   <p>{body}</p>
                 </div>

@@ -60,3 +60,20 @@
   .dash-overview { grid-template-columns: 1fr; }
   .dash-heart-card { min-height: 330px; }
 }
+
+
+/* Phase 11 — every dashboard tool uses its own compact 3D object */
+.dash-tool-icon {
+  width: 76px; height: 76px; flex: 0 0 76px; display: grid; place-items: center;
+  border: 0; border-radius: 14px; background: transparent; overflow: visible;
+  filter: drop-shadow(0 10px 14px rgba(20,35,30,.12));
+}
+.dash-tool-icon .ui-scene { width: 76px; height: 76px; min-height: 76px; }
+.dash-tool-icon .ui-scene canvas,.dash-tool-icon .ui-scene .still-3d { width: 100%; height: 100%; }
+.dash-tool-icon .ui-scene .still-3d { padding: 0; border-radius: 0; background: transparent; }
+.dash-tool-card { align-items: center; min-height: 132px; }
+.dash-tool-card:hover .dash-tool-icon { transform: translateY(-3px) scale(1.04); transition: transform .32s ease; }
+@media(max-width:760px) {
+  .dash-tool-icon { width: 64px; height: 64px; flex-basis: 64px; }
+  .dash-tool-icon .ui-scene { width: 64px; height: 64px; min-height: 64px; }
+}
