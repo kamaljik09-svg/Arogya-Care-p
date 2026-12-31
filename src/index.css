@@ -207,10 +207,15 @@ div[class*="bg-"][class*="-100"] svg {
 
 
 @media (prefers-reduced-motion: no-preference) {
-  .glass-card, .bg-card-surface { transition: transform .25s, box-shadow .25s; }
-  @media (hover: hover) { .glass-card:hover, .bg-card-surface:hover { transform: perspective(900px) rotateX(3deg) translateY(-4px); box-shadow: 0 16px 28px #0003; } }
-  .fixed.inset-0 > div { animation: pop3d .4s ease-out backwards; }
-  @keyframes pop3d { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(36px) scale(.92); } }
+  .glass-card, .bg-card-surface { transition: box-shadow .2s ease, border-color .2s ease; }
+  @media (hover: hover) {
+    .glass-card:hover, .bg-card-surface:hover {
+      border-color: color-mix(in srgb, var(--brand) 24%, var(--card-border));
+      box-shadow: 0 14px 30px -22px #0004;
+    }
+  }
+  .fixed.inset-0 > div { animation: pop3d .24s ease-out backwards; }
+  @keyframes pop3d { from { opacity: 0; transform: translateY(10px) scale(.99); } }
 }
 :is(button, a)[class*="bg-gradient-"] { background-image: none !important; background-color: var(--brand) !important; color: var(--on-brand) !important; }
 .bg-clip-text { background: none !important; -webkit-text-fill-color: currentColor !important; }
