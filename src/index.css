@@ -6,7 +6,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
-  body { background: var(--bg); color: var(--ink); font-family: 'Manrope', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif; }
   ::selection { background: var(--brand); color: var(--on-brand); }
 }
 

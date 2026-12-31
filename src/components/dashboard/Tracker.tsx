@@ -3,7 +3,7 @@ import { useRecords } from '../../data/useRecords';
 import { Button, Card, Field, Modal } from '../../ui';
 
 export type Rec = Record<string, any>;
-export type F = { key: string; label: string; type?: 'text' | 'number' | 'date' | 'time'; min?: number; max?: number; step?: number; optional?: boolean };
+export type F = { key: string; label: string; type?: 'text' | 'number' | 'date' | 'time'; options?: string[]; min?: number; max?: number; step?: number; optional?: boolean };
 export const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const dateF: F = { key: 'date', label: 'Date', type: 'date' };
 
@@ -51,7 +51,9 @@ export default function Tracker({ name, noun, fields, show, extra, fixed }: {
       )}
       <Modal open={!!form} title={`${id ? 'Edit' : 'Add'} ${noun}`} onClose={() => setForm(null)}>
         <form onSubmit={save}>
-          {form && fields.map(f => <Field key={f.key} label={f.label} type={f.type ?? 'text'} min={f.min} max={f.max} step={f.step} required={!f.optional} value={form[f.key]} onChange={e => setForm({ ...form, [f.key]: e.target.value })} />)}
+          {form && fields.map(f => f.options
+            ? <label key={f.key} className="ui-field">{f.label}<select className="ui-input" required={!f.optional} value={form[f.key]} onChange={e => setForm({ ...form, [f.key]: e.target.value })}><option value="">Choose</option>{f.options.map(o => <option key={o}>{o}</option>)}</select></label>
+            : <Field key={f.key} label={f.label} type={f.type ?? 'text'} min={f.min} max={f.max} step={f.step} required={!f.optional} value={form[f.key]} onChange={e => setForm({ ...form, [f.key]: e.target.value })} />)}
           {fail && <p role="alert" className="text-red-700 mb-2">{fail}</p>}
           <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
         </form>

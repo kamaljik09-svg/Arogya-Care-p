@@ -9,25 +9,75 @@ import { Button, Card, Page } from '../ui';
 export const CONSENT_VERSION = 1; // raise this when the text below changes in substance
 export interface Consent { version: number; healthData: boolean; aiSharing: boolean; adult: boolean }
 
+const cacheKey = (uid: string) => `arogya_consent_${uid}`;
+const readCached = (uid?: string): Consent | null => {
+  if (!uid) return null;
+  try {
+    const raw = localStorage.getItem(cacheKey(uid));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Consent;
+    return parsed?.version === CONSENT_VERSION && parsed.healthData ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
 export function useConsent() {
   const { user } = useAuth();
   const uid = user?.id;
-  const [state, setState] = useState<{ uid?: string; consent: Consent | null; error: boolean }>({ consent: null, error: false });
+  const cached = readCached(uid);
+  const [state, setState] = useState<{ uid?: string; consent: Consent | null; error: boolean }>(() => ({
+    uid: cached ? uid : undefined,
+    consent: cached,
+    error: false,
+  }));
   const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     if (!uid) return;
-    return onSnapshot(doc(db, 'users', uid, 'consents', 'current'),
-      s => setState({ uid, consent: s.exists() ? s.data() as Consent : null, error: false }),
-      () => setState({ uid, consent: null, error: true }));
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (!settled) setState(prev => (prev.uid === uid ? prev : { uid, consent: readCached(uid), error: false }));
+    }, 2500);
+    const unsub = onSnapshot(
+      doc(db, 'users', uid, 'consents', 'current'),
+      s => {
+        settled = true;
+        window.clearTimeout(timer);
+        const data = s.exists() ? (s.data() as Consent) : null;
+        if (data?.version === CONSENT_VERSION && data.healthData) {
+          try { localStorage.setItem(cacheKey(uid), JSON.stringify(data)); } catch { /* ignore */ }
+        } else {
+          try { localStorage.removeItem(cacheKey(uid)); } catch { /* ignore */ }
+        }
+        setState({ uid, consent: data, error: false });
+      },
+      () => {
+        settled = true;
+        window.clearTimeout(timer);
+        const fallback = readCached(uid);
+        setState({ uid, consent: fallback, error: !fallback });
+      }
+    );
+    return () => { window.clearTimeout(timer); unsub(); };
   }, [uid, attempt]);
+
   const ref = () => { if (!uid) throw new Error('Not signed in'); return doc(db, 'users', uid, 'consents', 'current'); };
-  const loading = !!uid && state.uid !== uid;
-  const consent = !loading && state.consent?.version === CONSENT_VERSION && state.consent.healthData ? state.consent : null;
+  const loading = !!uid && state.uid !== uid && !cached;
+  const activeConsent = state.uid === uid ? state.consent : cached;
+  const consent = !loading && activeConsent?.version === CONSENT_VERSION && activeConsent.healthData ? activeConsent : null;
   return {
     consent, loading, error: !loading && state.error,
     retry: () => { setState({ consent: null, error: false }); setAttempt(a => a + 1); },
-    give: (aiSharing: boolean) => setDoc(ref(), { version: CONSENT_VERSION, healthData: true, aiSharing, adult: true, acceptedAt: serverTimestamp(), createdAt: serverTimestamp() }),
-    withdraw: () => deleteDoc(ref()),
+    give: async (aiSharing: boolean) => {
+      const payload: Consent = { version: CONSENT_VERSION, healthData: true, aiSharing, adult: true };
+      try { localStorage.setItem(cacheKey(uid || ''), JSON.stringify(payload)); } catch { /* ignore */ }
+      await setDoc(ref(), { ...payload, acceptedAt: serverTimestamp(), createdAt: serverTimestamp() });
+    },
+    withdraw: async () => {
+      try { if (uid) localStorage.removeItem(cacheKey(uid)); } catch { /* ignore */ }
+      await deleteDoc(ref());
+    },
   };
 }
 

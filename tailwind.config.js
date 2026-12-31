@@ -1,3 +1,6 @@
+// Teal ramp. Older pages use purple, blue and indigo classes; mapping them here keeps one brand colour.
+const teal = { 50:'#eef7f5',100:'#d5ece8',200:'#addbd4',300:'#7cc3b9',400:'#4cc2b1',500:'#17877a',600:'#0f6b62',700:'#0b574f',800:'#0a4640',900:'#083733',950:'#04211e' };
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -5,17 +8,18 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
       },
       colors: {
+        teal, blue: teal, indigo: teal, violet: teal, purple: teal, fuchsia: teal,
         // Brand palette
         'health-teal': '#14b8a6',
         'health-emerald': '#10b981',
         'health-cyan': '#06b6d4',
         // Feature-specific
         'health-coral': '#f97316',
-        'health-indigo': '#6366f1',
-        'health-purple': '#a855f7',
+        'health-indigo': '#0f6b62',
+        'health-purple': '#0a4640',
         'health-rose': '#f43f5e',
       },
       animation: {
@@ -43,11 +47,6 @@ export default {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-6px)' },
         },
-      },
-      boxShadow: {
-        'glow-teal': '0 0 20px rgba(20, 184, 166, 0.15), 0 0 40px rgba(20, 184, 166, 0.05)',
-        'glow-purple': '0 0 20px rgba(168, 85, 247, 0.15), 0 0 40px rgba(168, 85, 247, 0.05)',
-        'glow-blue': '0 0 20px rgba(59, 130, 246, 0.15), 0 0 40px rgba(59, 130, 246, 0.05)',
       },
     },
   },

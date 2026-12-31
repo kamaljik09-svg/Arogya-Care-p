@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, Field, Page } from '../ui';
+import { Button, Card, Field, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 import { useAuth } from '../contexts/AuthContext';
 import { donorsFor, GROUPS } from '../../api/_lib/compat.js';
@@ -28,6 +28,7 @@ export default function ToolsPage() {
 
   return (
     <Page title="Emergency tools">
+      <Scene kind="blood" />
       <Link to="/" className="p3-back">Back to AarogyaCare</Link>
       <div className="flex flex-wrap gap-3 mb-4"><a className="p3-call" href="tel:112">Call 112</a><a className="p3-call" href="tel:108">Ambulance 108</a></div>
       <Card className="mb-4">

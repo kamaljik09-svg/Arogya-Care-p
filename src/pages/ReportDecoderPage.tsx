@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, Field, Page } from '../ui';
+import { Button, Card, Field, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 import { auth } from '../backend/firebase';
 import { explain, parseReport, position, type Test } from './reportParse';
@@ -64,6 +64,7 @@ export default function ReportDecoderPage() {
 
   return (
     <Page title="Report reader">
+      <Scene kind="brain" />
       <Link to="/dashboard" className="p3-back">Back to dashboard</Link>
       <Card className="mb-4">
         <p className="mb-3">Upload a photo or PDF of a lab report. It is read on this device. You check every value before anything is explained.</p>

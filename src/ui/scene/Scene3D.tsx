@@ -4,13 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { SceneKind } from '..';
 
-const TEAL = '#0f8578';
-const TEAL_BRIGHT = '#2dd4bf';
+const TEAL = '#0E7C6B';
+const TEAL_BRIGHT = '#2CE0C3';
 const TEAL_DARK = '#084740';
-const PALE = '#edeae0';
-const RED = '#c93429';
-const RED_SOFT = '#e35d52';
-const INK = '#122b27';
+const PALE = '#E6EEEC';
+const RED = '#C93B2B';
+const RED_SOFT = '#FF6B5C';
+const INK = '#0D1F1C';
 
 const Mat = ({
   color = TEAL,
@@ -116,32 +116,75 @@ function ShadowDisc({ y = -1.55, scale = 1.3 }: { y?: number; scale?: number }) 
 function Heart() {
   const geo = useGeometry(() => {
     const s = new THREE.Shape();
-    s.moveTo(0, -1.12);
-    s.bezierCurveTo(-1.72, 0, -1.35, 1.28, -0.55, 1.12);
-    s.bezierCurveTo(-0.2, 1.05, 0, 0.75, 0, 0.55);
-    s.bezierCurveTo(0, 0.75, 0.2, 1.05, 0.55, 1.12);
-    s.bezierCurveTo(1.35, 1.28, 1.72, 0, 0, -1.12);
-    return extrude(s, 0.55);
+    s.moveTo(0, -1.16);
+    s.bezierCurveTo(-1.76, -0.05, -1.42, 1.24, -0.56, 1.12);
+    s.bezierCurveTo(-0.18, 1.06, -0.02, 0.72, 0, 0.52);
+    s.bezierCurveTo(0.02, 0.72, 0.18, 1.06, 0.56, 1.12);
+    s.bezierCurveTo(1.42, 1.24, 1.76, -0.05, 0, -1.16);
+    return extrude(s, 0.62);
   });
+  const pulseRing = useRef<THREE.Mesh>(null);
+  const heartMat = useRef<THREE.MeshPhysicalMaterial>(null);
+  const coreMat = useRef<THREE.MeshPhysicalMaterial>(null);
   const ref = useMotion((g, t) => {
-    const p = t % 1.3;
-    const beat = Math.exp(-((p - 0.12) ** 2) * 220) + 0.6 * Math.exp(-((p - 0.38) ** 2) * 220);
-    g.scale.setScalar(1 + beat * 0.14);
-    g.rotation.y = Math.sin(t * 0.55) * 0.55;
-    g.position.y = Math.sin(t * 1.1) * 0.08;
+    // Realistic ~72 BPM human cardiac lub-dub cycle (0.84s)
+    const p = (t % 0.84) / 0.84;
+    const lub = Math.exp(-((p - 0.14) ** 2) * 280);
+    const dub = 0.72 * Math.exp(-((p - 0.34) ** 2) * 300);
+    const beat = lub + dub;
+    g.scale.set(1 + beat * 0.2, 1 + beat * 0.22, 1 + beat * 0.16);
+    g.rotation.y = Math.sin(t * 0.55) * 0.42;
+    g.position.y = Math.sin(t * 0.9) * 0.05;
+    if (heartMat.current) {
+      heartMat.current.emissiveIntensity = 0.18 + beat * 0.45;
+    }
+    if (coreMat.current) {
+      coreMat.current.emissiveIntensity = 0.35 + beat * 1.35;
+    }
+    if (pulseRing.current) {
+      const wave = (p - 0.1 + 1) % 1;
+      pulseRing.current.scale.setScalar(0.9 + wave * 1.05);
+      (pulseRing.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, (1 - wave) * 0.48);
+    }
   });
   return (
     <group>
       <group ref={ref}>
-        <mesh geometry={geo}>
-          <Mat color={TEAL} emissive={TEAL_DARK} emissiveIntensity={0.15} />
+        {/* Main sculpted crimson heart */}
+        <mesh geometry={geo} rotation={[0, 0, -0.06]}>
+          <meshPhysicalMaterial
+            ref={heartMat}
+            color="#C92A2A"
+            emissive="#7F1D1D"
+            emissiveIntensity={0.2}
+            roughness={0.2}
+            metalness={0.06}
+            clearcoat={0.92}
+            clearcoatRoughness={0.12}
+            sheen={0.4}
+            sheenColor="#FCA5A5"
+          />
         </mesh>
-        <mesh position={[0, 0.05, 0.42]} scale={[0.38, 0.38, 0.2]}>
-          <sphereGeometry args={[0.35, 24, 24]} />
-          <Mat color={RED_SOFT} emissive={RED} emissiveIntensity={0.2} />
+        {/* Aortic arch & superior vessel */}
+        <mesh position={[0.16, 0.98, 0.02]} rotation={[0, 0, -0.35]}>
+          <torusGeometry args={[0.26, 0.11, 16, 32, Math.PI]} />
+          <Mat color="#991B1B" rough={0.25} clearcoat={0.85} />
+        </mesh>
+        <mesh position={[-0.22, 0.96, 0.06]} rotation={[0, 0, 0.25]}>
+          <cylinderGeometry args={[0.1, 0.12, 0.48, 20]} />
+          <Mat color="#B91C1C" rough={0.25} clearcoat={0.85} />
+        </mesh>
+        {/* Blinking systolic core highlight */}
+        <mesh position={[-0.14, 0.12, 0.45]} scale={[0.42, 0.42, 0.22]}>
+          <sphereGeometry args={[0.36, 24, 24]} />
+          <meshPhysicalMaterial ref={coreMat} color="#FF6B5C" emissive="#EF4444" emissiveIntensity={0.45} roughness={0.16} clearcoat={0.95} />
         </mesh>
       </group>
-      <OrbitNodes radius={1.9} color={RED_SOFT} count={3} />
+      <mesh ref={pulseRing}>
+        <ringGeometry args={[1.18, 1.25, 48]} />
+        <meshBasicMaterial color="#FF6B5C" transparent opacity={0.35} side={THREE.DoubleSide} />
+      </mesh>
+      <OrbitNodes radius={1.9} color="#FF6B5C" count={3} />
       <ShadowDisc y={-1.65} scale={1.35} />
     </group>
   );
@@ -519,7 +562,7 @@ export default function Scene3D({ kind }: { kind: SceneKind }) {
     >
       <hemisphereLight args={['#ffffff', '#1e3e39', 1.4]} />
       <directionalLight position={[4, 6, 5]} intensity={2.2} color="#ffffff" />
-      <pointLight position={[-4, 2.5, -3]} intensity={2.2} color="#4cc2b1" />
+      <pointLight position={[-4, 2.5, -3]} intensity={2.2} color="#3fe0d0" />
       <pointLight position={[3, -3, 3]} intensity={0.9} color="#fff2dc" />
       <InteractiveRig>
         <Model key={kind} />

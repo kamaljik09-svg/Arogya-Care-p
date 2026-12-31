@@ -1,38 +1,113 @@
-/* Firestore Security Rules for AarogyaCare */
+rules_version = '2';
 service cloud.firestore {
+  // Anything not allowed below is denied, including every top-level collection except users.
   match /databases/{database}/documents {
-    
-    // Records - patient data, owner-only access
-    match /records/{recordId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
-    }
-    
-    // Appointments - owner or admin
-    match /appointments/{appointmentId} {
-      allow read, write: if request.auth != null && (request.auth.uid == resource.data.userId || isAdmin(request.auth.uid));
-    }
-    
-    // Emergency SOS - public read, owner write
-    match /emergency-sos/{sosId} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == resource.data.userId;
-    }
-    
-    // Blood requests - owner only
-    match /blood-requests/{requestId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
-    }
-    
-    // Users - admin only
-    match /users/{userId} {
-      allow read, write: if request.auth != null && isAdmin(request.auth.uid);
-    }
-    
-    // General: deny all unmatched paths
-    allow read, write: if false;
-  }
-}
 
-function isAdmin(uid) {
-  return get(/users/$(uid)).data.role == 'admin';
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && (request.auth.token.get('email_verified', false) == true
+            || request.auth.token.get('phone_number', null) != null);
+    }
+    function consented(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid)/consents/current)
+        && get(/databases/$(database)/documents/users/$(uid)/consents/current).data.healthData == true;
+    }
+    function past(t) {
+      return t is timestamp && t <= request.time + duration.value(5, 'm');
+    }
+    function keys(d, required, optional) {
+      return d.keys().hasAll(required) && d.keys().hasOnly(required.concat(optional));
+    }
+    function intIn(v, lo, hi) {
+      return v is int && v >= lo && v <= hi;
+    }
+    function text(d, key, max) {
+      return !(key in d) || (d[key] is string && d[key].size() <= max);
+    }
+    function optionalInt(d, key, lo, hi) {
+      return !(key in d) || intIn(d[key], lo, hi);
+    }
+    function day(v) {
+      return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+    // startAt and endAt: both or neither, in order, not in the future. Required from Health Connect.
+    function span(d) {
+      return (!('startAt' in d) && !('endAt' in d) && d.source != 'healthConnect')
+        || (past(d.startAt) && past(d.endAt) && d.endAt >= d.startAt);
+    }
+    // An edit may not rewrite when a record was made or where it came from.
+    function sameOrigin() {
+      return request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.source == resource.data.source;
+    }
+
+    function validHeart(d) {
+      return keys(d, ['bpm', 'measuredAt', 'source', 'createdAt'], ['device', 'origin'])
+        && intIn(d.bpm, 30, 250) && past(d.measuredAt) && past(d.createdAt)
+        && d.source in ['bluetooth', 'healthConnect', 'manual']
+        && text(d, 'device', 80) && text(d, 'origin', 200);
+    }
+    function validSteps(d) {
+      return keys(d, ['count', 'date', 'source', 'createdAt'], ['startAt', 'endAt', 'origin', 'note'])
+        && intIn(d.count, 0, 200000) && day(d.date) && past(d.createdAt)
+        && d.source in ['healthConnect', 'manual'] && span(d)
+        && text(d, 'origin', 200) && text(d, 'note', 500);
+    }
+    function validSleep(d) {
+      return keys(d, ['minutes', 'date', 'source', 'createdAt'],
+          ['startAt', 'endAt', 'origin', 'note', 'quality', 'deepMinutes', 'remMinutes', 'lightMinutes', 'awakeMinutes'])
+        && intIn(d.minutes, 1, 1440) && day(d.date) && past(d.createdAt)
+        && d.source in ['healthConnect', 'manual'] && span(d)
+        && optionalInt(d, 'quality', 1, 5)
+        && optionalInt(d, 'deepMinutes', 0, 1440) && optionalInt(d, 'remMinutes', 0, 1440)
+        && optionalInt(d, 'lightMinutes', 0, 1440) && optionalInt(d, 'awakeMinutes', 0, 1440)
+        && text(d, 'origin', 200) && text(d, 'note', 500);
+    }
+
+    match /users/{uid}/consents/{id} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && id == 'current'
+        && keys(request.resource.data, ['version', 'healthData', 'aiSharing', 'adult', 'acceptedAt', 'createdAt'], [])
+        && request.resource.data.version is int
+        && request.resource.data.healthData == true
+        && request.resource.data.aiSharing is bool
+        && request.resource.data.adult == true
+        && request.resource.data.acceptedAt == request.time
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /users/{uid}/heartRate/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && consented(uid) && validHeart(request.resource.data);
+      allow update: if owner(uid) && consented(uid) && validHeart(request.resource.data) && sameOrigin();
+    }
+    match /users/{uid}/steps/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && consented(uid) && validSteps(request.resource.data);
+      allow update: if owner(uid) && consented(uid) && validSteps(request.resource.data) && sameOrigin();
+    }
+    match /users/{uid}/sleep/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && consented(uid) && validSleep(request.resource.data);
+      allow update: if owner(uid) && consented(uid) && validSleep(request.resource.data) && sameOrigin();
+    }
+
+    // Keep these two lists identical to src/data/collections.ts.
+    // Their fields are not yet checked one by one: add a validator per collection as shapes settle.
+    function appCollections() {
+      return ['water', 'medications', 'medicationLogs', 'vitals', 'bmi', 'habits', 'workouts', 'meals', 'cycles', 'moods', 'moodCheckins', 'doses',
+        'journal', 'emergencyContacts', 'emergencyCard', 'reports', 'bloodRequests', 'achievements', 'streaks', 'chats', 'appointments'];
+    }
+    function legacyCollections() {
+      return ['profile', 'water_intake', 'steps_tracking', 'sleep_tracking', 'vital_stats', 'bmi_records', 'medication_logs'];
+    }
+
+    match /users/{uid}/{name}/{id} {
+      allow read, delete: if owner(uid) && (name in appCollections() || name in legacyCollections());
+      allow create: if owner(uid) && request.resource.data.size() <= 40
+        && ((name in appCollections() && past(request.resource.data.createdAt)) || name in legacyCollections());
+      allow update: if owner(uid) && request.resource.data.size() <= 40
+        && ((name in appCollections() && request.resource.data.createdAt == resource.data.createdAt) || name in legacyCollections());
+    }
+  }
 }

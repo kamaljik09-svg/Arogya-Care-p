@@ -1,19 +1,23 @@
-import Tracker, { dateF, day, Rec } from '../components/dashboard/Tracker';
+import { day, Rec } from '../components/dashboard/Tracker';
 import { Button, Card, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 
 export default function AchievementsPage() {
-  const data = [['Water', useRecords<Rec>('water')], ['Sleep', useRecords<Rec>('sleep')], ['Workouts', useRecords<Rec>('workouts')], ['Journal', useRecords<Rec>('journal')]] as const;
+  const all = [useRecords<Rec>('water'), useRecords<Rec>('sleep'), useRecords<Rec>('workouts'), useRecords<Rec>('journal'), useRecords<Rec>('vitals'), useRecords<Rec>('doses')];
+  const dates = [...new Set(all.flatMap(q => q.items.map(r => r.date as string)))].filter(Boolean).sort();
+  let longest = 0, run = 0;
+  dates.forEach((d, i) => { run = i && Date.parse(d) - Date.parse(dates[i - 1]) === 864e5 ? run + 1 : 1; longest = Math.max(longest, run); });
+  const x = new Date(); let now = 0;
+  if (!dates.includes(day(x))) x.setDate(x.getDate() - 1);
+  while (dates.includes(day(x))) { now++; x.setDate(x.getDate() - 1); }
+  const badges: [string, boolean][] = [['First entry', dates.length >= 1], ['3-day streak', longest >= 3], ['7-day streak', longest >= 7], ['30 active days', dates.length >= 30], ['100 active days', dates.length >= 100]];
+  const summary = `AarogyaCare: ${dates.length} active days, longest streak ${longest} days.`;
+  const share = () => navigator.share ? navigator.share({ text: summary }).catch(() => {}) : navigator.clipboard.writeText(summary).then(() => window.alert('Copied.'));
   return (
     <Page title="Achievements">
       <Scene kind="heart" />
-      <div className="grid gap-3 sm:grid-cols-2">
-        {data.map(([label, q]) => {
-          const days = new Set(q.items.map(r => r.date)).size;
-          return <Card key={label}><h2 className="font-semibold">{label}</h2><p>{q.loading ? 'Loading…' : q.error || `${days} days logged`}</p>
-            <p className="text-sm">{[7, 30, 100].filter(m => days >= m).map(m => `${m}-day milestone`).join(', ') || 'First milestone at 7 days'}</p></Card>;
-        })}
-      </div>
+      <Card className="mb-4"><p>{all.some(q => q.loading) ? 'Loading…' : `Active days: ${dates.length}. Current streak: ${now}. Longest: ${longest}.`}</p><Button className="mt-2" onClick={share}>Share</Button></Card>
+      <div className="grid gap-3 sm:grid-cols-3">{badges.map(([n, got]) => <Card key={n}><h2 className="font-semibold">{got ? '🏅' : '🔒'} {n}</h2><p className="text-sm">{got ? 'Earned' : 'Not yet'}</p></Card>)}</div>
     </Page>
   );
 }

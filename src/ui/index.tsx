@@ -1,13 +1,28 @@
 // Shared UI kit. Names and props are a contract with the other parts: do not change them.
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft, X } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage';
 import Still from './scene/Still';
 import './ui.css';
 
-export const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <main className="ui-page"><h1 className="ui-title">{title}</h1>{children}</main>
-);
+export const Page = ({ title, children }: { title: string; children: React.ReactNode }) => {
+  const { pathname } = useLocation();
+  const { t } = useLanguage();
+  const showBack = pathname !== '/dashboard' && pathname !== '/' && pathname !== '/login' && pathname !== '/tools';
+  return (
+    <main className="ui-page">
+      {showBack && (
+        <Link to="/dashboard" className="ui-back">
+          <ArrowLeft size={16} />
+          {t('nav.back')}
+        </Link>
+      )}
+      <h1 className="ui-title">{title}</h1>
+      {children}
+    </main>
+  );
+};
 
 export const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <section className={`ui-card ${className}`}>{children}</section>

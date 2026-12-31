@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">AarogyaCare Sync</string>
+    <string name="privacy">AarogyaCare Sync reads your steps, heart rate and sleep from Health Connect only after you allow it, and only when you press Sync. It copies the last 7 days into your own AarogyaCare account in Google Firebase, so you can see them on the website. It does not sell them or use them for advertising. You can stop at any time by removing access in Health Connect, and you can delete the copies on the website under Privacy.</string>
+    <string name="emergency">Emergency: 112 or 108. Thoughts of harming yourself: 14416 (Tele-MANAS).</string>
+</resources>

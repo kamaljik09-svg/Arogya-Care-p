@@ -17,11 +17,11 @@ const beads = Array.from({ length: 28 }, (_, i) => {
 const art: Record<SceneKind, JSX.Element> = {
   heart: (
     <g>
-      <ellipse cx="60" cy="58" rx="46" ry="18" transform="rotate(-18 60 58)" fill="none" stroke="var(--brand)" strokeOpacity=".28" strokeWidth="2.2" />
-      <path d="M60 98C22 72 18 50 24 38c8-17 29-15 36 1 7-16 28-18 36-1 6 12 2 34-36 60z" fill="url(#s3-teal)" filter="url(#s3-shadow)" />
+      <ellipse cx="60" cy="58" rx="46" ry="18" transform="rotate(-18 60 58)" fill="none" stroke="var(--danger)" strokeOpacity=".34" strokeWidth="2.2" />
+      <path d="M60 98C22 72 18 50 24 38c8-17 29-15 36 1 7-16 28-18 36-1 6 12 2 34-36 60z" fill="url(#s3-red)" filter="url(#s3-shadow)" />
       <path d="M35 37c6-6 14-5 19 1" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="3.2" strokeLinecap="round" />
       <circle cx="96" cy="40" r="4" fill="var(--danger)" />
-      <circle cx="24" cy="74" r="3" fill="var(--brand)" opacity=".75" />
+      <circle cx="24" cy="74" r="3" fill="var(--danger)" opacity=".75" />
     </g>
   ),
   drop: (
@@ -87,9 +87,9 @@ export default function Still({ kind }: { kind: SceneKind }) {
     <svg viewBox="0 0 120 120" className="still-3d" focusable="false">
       <defs>
         <radialGradient id="s3-teal" cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#5eead4" />
-          <stop offset="45%" stopColor="#0f8578" />
-          <stop offset="100%" stopColor="#063e38" />
+          <stop offset="0%" stopColor="#2CE0C3" />
+          <stop offset="45%" stopColor="#0E7C6B" />
+          <stop offset="100%" stopColor="#063E38" />
         </radialGradient>
         <radialGradient id="s3-red" cx="32%" cy="28%" r="72%">
           <stop offset="0%" stopColor="#f87171" />
@@ -98,13 +98,13 @@ export default function Still({ kind }: { kind: SceneKind }) {
         </radialGradient>
         <linearGradient id="s3-pale" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#cfc9b8" />
+          <stop offset="100%" stopColor="#d1ddd8" />
         </linearGradient>
         <filter id="s3-shadow" x="-20%" y="-20%" width="140%" height="145%">
-          <feDropShadow dx="0" dy="8" stdDeviation="5" floodColor="#07221e" floodOpacity="0.28" />
+          <feDropShadow dx="0" dy="8" stdDeviation="5" floodColor="#071312" floodOpacity="0.28" />
         </filter>
       </defs>
-      <ellipse cx="60" cy="108" rx="34" ry="5" fill="#07221e" fillOpacity="0.12" />
+      <ellipse cx="60" cy="108" rx="34" ry="5" fill="#071312" fillOpacity="0.14" />
       {art[kind]}
     </svg>
   );

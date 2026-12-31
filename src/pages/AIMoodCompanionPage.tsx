@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, Page } from '../ui';
+import { Button, Card, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 import ChatPanel from '../components/chat/ChatPanel';
 import './part3.css';
@@ -21,7 +21,7 @@ export default function AIMoodCompanionPage() {
 
   return (
     <Page title="Mood companion">
-      <Link to="/dashboard" className="p3-back">Back to dashboard</Link>
+      <Scene kind="lungs" />
       <Card className="mb-4 text-center">
         <div className="p3-breathe" aria-hidden="true" />
         <p className="text-sm mb-3">Breathe in as the circle grows, out as it shrinks.</p>

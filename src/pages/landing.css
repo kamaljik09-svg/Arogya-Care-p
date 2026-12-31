@@ -1,4 +1,4 @@
-.lp{min-height:100vh;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+.lp{min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans','Noto Sans Devanagari',system-ui,sans-serif}
 .lp nav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center;padding:10px clamp(14px,6vw,96px);background:var(--bg);border-bottom:1px solid var(--line)}
 .lp .brand,.lp .actions{display:flex;align-items:center;gap:10px}
 .lp .actions a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}

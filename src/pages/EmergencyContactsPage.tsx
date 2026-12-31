@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, Field, Modal, Page } from '../ui';
+import { Button, Card, Field, Modal, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../hooks/useLanguage';
@@ -91,7 +91,7 @@ export default function EmergencyContactsPage() {
 
   return (
     <Page title={t('emergencyContacts')}>
-      <Link to="/dashboard" className="p3-back">Back to dashboard</Link>
+      <Scene kind="heart" />
       <Card className="mb-4 flex flex-col items-center text-center gap-5">
         <button type="button" className={`p3-sos ${fill ? 'on' : ''}`} style={{ ['--p3-fill' as string]: `${fill}deg` }} aria-label="Hold for SOS"
           onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}

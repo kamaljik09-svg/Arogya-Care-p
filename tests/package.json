@@ -1,0 +1,16 @@
+{
+  "name": "arogya-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "unit": "node --test collections.test.mjs && node --experimental-strip-types --test heartRate.test.mjs",
+    "rules": "firebase emulators:exec --config ../firebase.json --project demo-aarogya --only firestore \"node --test rules.test.mjs\"",
+    "e2e": "firebase emulators:exec --config ../firebase.json --project demo-aarogya --only auth,firestore \"playwright test\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "*",
+    "@playwright/test": "*",
+    "firebase": "*",
+    "firebase-tools": "*"
+  }
+}
