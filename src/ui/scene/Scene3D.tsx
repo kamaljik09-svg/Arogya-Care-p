@@ -588,15 +588,15 @@ export default function Scene3D({ kind }: { kind: SceneKind }) {
   }, []);
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       frameloop={hidden ? 'never' : 'always'}
       camera={{ position: [0, 0.15, 5.5], fov: 38 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'default' }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
     >
       <hemisphereLight args={['#ffffff', '#1e3e39', 1.4]} />
       <directionalLight position={[4, 6, 5]} intensity={2.2} color="#ffffff" />
-      <pointLight position={[-4, 2.5, -3]} intensity={2.2} color="#3fe0d0" />
-      <pointLight position={[3, -3, 3]} intensity={0.9} color="#fff2dc" />
+      <pointLight position={[-4, 2.5, -3]} intensity={1.15} color="#e5eee9" />
+      <pointLight position={[3, -3, 3]} intensity={0.7} color="#fff2dc" />
       <InteractiveRig>
         <Model key={kind} />
       </InteractiveRig>

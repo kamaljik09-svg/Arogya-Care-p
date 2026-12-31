@@ -1,4 +1,25 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+const DevicesPage = React.lazy(() => import('./pages/DevicesPage'));
+const PrivacyPage = React.lazy(() => import('./data/PrivacyPage'));
+const ToolsPage = React.lazy(() => import('./pages/ToolsPage'));
+const LandingPage = React.lazy(() => import('./pages/LandingPage'));
+const LoginPage = React.lazy(() => import('./pages/LoginPage'));
+const Dashboard = React.lazy(() => import('./pages/Dashboard'));
+const BMIPage = React.lazy(() => import('./pages/BMIPage'));
+const WaterTrackerPage = React.lazy(() => import('./pages/WaterTrackerPage'));
+const MedicationsPage = React.lazy(() => import('./pages/MedicationsPage'));
+const WorkoutPage = React.lazy(() => import('./pages/WorkoutPage'));
+const MenstruationPage = React.lazy(() => import('./pages/MenstruationPage'));
+const MentalWellnessPage = React.lazy(() => import('./pages/MentalWellnessPage'));
+const ReportDecoderPage = React.lazy(() => import('./pages/ReportDecoderPage'));
+const AchievementsPage = React.lazy(() => import('./pages/AchievementsPage'));
+const HabitTrackerPage = React.lazy(() => import('./pages/HabitTrackerPage'));
+const NearbyHospitalsPage = React.lazy(() => import('./pages/NearbyHospitalsPage'));
+const AIMoodCompanionPage = React.lazy(() => import('./pages/AIMoodCompanionPage'));
+const AIAssistantPage = React.lazy(() => import('./pages/AIAssistantPage'));
+const EmergencyContactsPage = React.lazy(() => import('./pages/EmergencyContactsPage'));
+const WelcomePage = React.lazy(() => import('./pages/WelcomePage'));
+const AIDoctorBookingPage = React.lazy(() => import('./pages/AIDoctorBookingPage'));
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -11,29 +32,8 @@ import PageTransition from './components/common/PageTransition';
 import ChatbotIcon from './components/chat/ChatbotIcon';
 import GlobalThemeSelector from './components/common/GlobalThemeSelector';
 
-import DevicesPage from './pages/DevicesPage';
-import PrivacyPage from './data/PrivacyPage';
 import { ConsentGate, EmergencyLine } from './data/consent';
 import { Button, Card, Page } from './ui';
-import ToolsPage from './pages/ToolsPage';
-import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import Dashboard from './pages/Dashboard';
-import BMIPage from './pages/BMIPage';
-import WaterTrackerPage from './pages/WaterTrackerPage';
-import MedicationsPage from './pages/MedicationsPage';
-import WorkoutPage from './pages/WorkoutPage';
-import MenstruationPage from './pages/MenstruationPage';
-import MentalWellnessPage from './pages/MentalWellnessPage';
-import ReportDecoderPage from './pages/ReportDecoderPage';
-import AchievementsPage from './pages/AchievementsPage';
-import HabitTrackerPage from './pages/HabitTrackerPage';
-import NearbyHospitalsPage from './pages/NearbyHospitalsPage';
-import AIMoodCompanionPage from './pages/AIMoodCompanionPage';
-import AIAssistantPage from './pages/AIAssistantPage';
-import EmergencyContactsPage from './pages/EmergencyContactsPage';
-import WelcomePage from './pages/WelcomePage';
-import AIDoctorBookingPage from './pages/AIDoctorBookingPage';
 
 // The blood page belongs to another part. This finds it if present, so the build works either way.
 const bloodModules = import.meta.glob<{ default: React.ComponentType }>('./pages/Blood*.tsx', { eager: true });
@@ -49,6 +49,7 @@ const AppRoutes: React.FC = () => {
 
   return (
     <>
+      <Suspense fallback={<div className="spin-inline" role="status" aria-live="polite"><span className="spin" style={{ width: 28, height: 28 }} /><span>Loading Arogya Care…</span></div>}>
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           {/* Public — Landing page (home) */}
@@ -103,6 +104,7 @@ const AppRoutes: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
+      </Suspense>
 
       {/* Global floating elements */}
       {user && <ChatbotIcon />}
