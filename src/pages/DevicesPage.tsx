@@ -84,13 +84,20 @@ export default function DevicesPage() {
     setWalking(w => !w);
   };
   const ask = async () => {
+    const prompt = question.trim();
+    if (!prompt || busy) return;
     setBusy(true); setAnswer('');
     try {
       const data = { water: compact(water.items), sleep: compact(nights.items), medications: compact(medicines.items) };
-      const r = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser?.getIdToken()}` }, body: JSON.stringify({ question, data, heartRate: bpm, sessionSteps: steps }) });
-      const j = await r.json(); setAnswer(j.answer || j.error);
-    } catch { setAnswer('The AI coach is not available right now.'); }
-    setBusy(false);
+      const r = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser?.getIdToken()}` }, body: JSON.stringify({ question: prompt, data, heartRate: bpm, sessionSteps: steps }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(typeof j.error === 'string' ? j.error : 'Request failed');
+      setAnswer(j.answer || j.error || 'The AI coach returned an empty response.');
+    } catch (e) {
+      setAnswer(e instanceof Error && e.message ? e.message : 'The AI coach is not available right now.');
+    } finally {
+      setBusy(false);
+    }
   };
   const list = (s: { loading: boolean; error: string; items: { id: string }[] }, empty: string, rows: ReactNode) =>
     s.loading ? <p className="text-sm">Loading…</p> : s.error ? <p role="alert" className="text-sm">{s.error}</p> : s.items.length === 0 ? <p className="text-sm">{empty}</p> : <ul className="text-sm space-y-1">{rows}</ul>;
