@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { auth } from '../../backend/firebase';
 import { useRecords } from '../../data/useRecords';
 import { REPLIES, screen } from '../../../api/_lib/safety.js';
+import { useConsent } from '../../data/consent';
 
 export type Msg = { id: number; role: 'user' | 'assistant'; content: string; kind?: string };
 type Report = { title: string; reportDate: string; tests: unknown[] };
@@ -9,6 +10,7 @@ type Report = { title: string; reportDate: string; tests: unknown[] };
 /** Chat state lives in memory only. It is gone when the page closes. */
 export function useAssistant(mode: 'assistant' | 'mood') {
   const { items: reports } = useRecords<Report>('reports', 3);
+  const { consent: privacyConsent } = useConsent();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +26,7 @@ export function useAssistant(mode: 'assistant' | 'mood') {
       const records = consent ? reports.map(({ title, reportDate, tests }) => ({ title, reportDate, tests })) : undefined;
       const r = await fetch('/api/agent', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ question, mode, history, consent, records }),
+        body: JSON.stringify({ question, mode, history, consent, records, aiSharing: privacyConsent?.aiSharing === true }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'The assistant is not reachable right now.');
@@ -36,13 +38,15 @@ export function useAssistant(mode: 'assistant' | 'mood') {
   }
 
   return {
-    messages, busy, error, pending, hasReports: reports.length > 0,
+    messages, busy, error, pending, hasReports: reports.length > 0, aiSharing: privacyConsent?.aiSharing === true,
     send(text: string) {
       const q = text.trim().slice(0, 1000);
       if (!q || busy) return;
       setPending(''); push('user', q);
       const flag = screen(q); // urgent replies must not depend on the network
-      if (flag) push('assistant', REPLIES[flag], flag); else void ask(q);
+      if (flag) push('assistant', REPLIES[flag], flag);
+      else if (!privacyConsent?.aiSharing) push('assistant', 'AI sharing is off. Enable it from Privacy before sending a question to the AI service.', 'permission');
+      else void ask(q);
     },
     decide(share: boolean) { const q = pending; setPending(''); if (q) void ask(q, share); },
     clear() { setMessages([]); setPending(''); setError(''); },
