@@ -29,7 +29,22 @@ jobs:
       - name: TypeScript
         run: npx tsc --noEmit
       - name: Dependency security audit
-        run: npm audit --audit-level=high
+        run: |
+          npm audit --json > npm-audit.json || true
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const report = JSON.parse(fs.readFileSync("npm-audit.json", "utf8"));
+            const items = Object.entries(report.vulnerabilities || {});
+            for (const [name, item] of items) {
+              console.log(`${item.severity.toUpperCase()} ${name} | range=${item.range} | direct=${item.isDirect} | fix=${JSON.stringify(item.fixAvailable)}`);
+              for (const advisory of item.via.filter((entry) => typeof entry === "object")) {
+                console.log(`  - ${advisory.title}: ${advisory.url}`);
+              }
+            }
+            const blocking = items.filter(([, item]) => item.severity === "high" || item.severity === "critical");
+            console.log(`Audit summary: ${items.length} affected packages; ${blocking.length} high/critical.`);
+            if (blocking.length) process.exit(1);
+          '
       - name: ESLint
         run: npm run lint
       - name: Production build
