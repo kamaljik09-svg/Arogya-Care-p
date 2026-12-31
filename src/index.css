@@ -227,3 +227,91 @@ header .flex.items-center.justify-between { flex-wrap: nowrap !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Phase 4 — shared application chrome and page composition */
+.app-header .bar,
+.app-header .menu {
+  width: min(96rem, calc(100% - 64px));
+  max-width: none;
+}
+.app-header .bar {
+  min-height: 68px;
+  padding: 8px 0;
+  gap: 24px;
+}
+.app-header .brand {
+  gap: 12px;
+  letter-spacing: -.035em;
+  font-size: 1.02rem;
+}
+.app-header .logo3d {
+  animation: none;
+}
+.app-header .tools {
+  gap: 10px;
+}
+.app-header .sos {
+  min-width: 52px;
+  padding-inline: 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+.app-header .menu {
+  padding: 8px 0 22px;
+}
+.app-header .menu ul {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+}
+.app-header .menu a,
+.app-header .out {
+  min-height: 48px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.app-header .menu a:not([aria-current='page']):hover,
+.app-header .out:hover {
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--line));
+  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+}
+.ui-title {
+  max-width: 24ch;
+  margin: 0 0 22px;
+  font-size: clamp(2rem, 2.6vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 720;
+}
+.ui-page > .ui-scene {
+  width: min(290px, 32%);
+  height: 176px;
+  margin: -8px 0 22px auto;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--brand) 12%, var(--line));
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--brand) 8%, transparent), transparent 68%), var(--surface);
+}
+.app-footer {
+  width: min(96rem, calc(100% - 64px));
+  margin-inline: auto;
+  padding: 26px 0 48px;
+  line-height: 1.8;
+}
+@media (max-width: 1100px) {
+  .app-header .menu ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .app-header .bar, .app-header .menu, .app-footer { width: calc(100% - 32px); }
+  .app-header .bar { min-height: 60px; }
+  .app-header .menu ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-page > .ui-scene { width: min(220px, 42%); height: 138px; }
+}
+@media (max-width: 480px) {
+  .ui-page > .ui-scene { width: 100%; max-width: 220px; margin: 0 0 18px auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-header .menu a, .app-header .out { transition: none; }
+}
