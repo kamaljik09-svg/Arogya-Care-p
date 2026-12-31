@@ -63,8 +63,16 @@ export default function EmergencyContactsPage() {
   const message = `${user?.name || 'I'} needs help. ${fix
     ? `Location at ${fix.at.toLocaleTimeString('en-IN')} (within about ${fix.accuracy} m): https://www.openstreetmap.org/?mlat=${fix.lat}&mlon=${fix.lng}#map=18/${fix.lat}/${fix.lng}`
     : 'Location is not available.'}`;
-  const share = () => navigator.share({ text: message }).catch(() => {});
-  const copy = () => navigator.clipboard.writeText(message).then(() => setCopied('Message copied.')).catch(() => setCopied('Could not copy. Select the message text and copy it.'));
+  const share = async () => {
+    if (typeof navigator.share !== 'function') { setCopied('Sharing is not available in this browser. Use Copy or SMS instead.'); return; }
+    try { await navigator.share({ text: message }); setCopied('Share sheet opened.'); }
+    catch (e) { if (e instanceof Error && e.name !== 'AbortError') setCopied('Could not open sharing. Use Copy or SMS instead.'); }
+  };
+  const copy = async () => {
+    if (!navigator.clipboard?.writeText) { setCopied('Clipboard is not available. Select the message text and copy it.'); return; }
+    try { await navigator.clipboard.writeText(message); setCopied('Message copied.'); }
+    catch { setCopied('Could not copy. Select the message text and copy it.'); }
+  };
 
   const open = (c?: Contact & { id: string }) => { setEditing(c?.id || 'new'); setForm({ name: c?.name || '', relation: c?.relation || '', phone: c?.phone || '' }); setProblem(''); };
   const save = async () => {
@@ -95,7 +103,7 @@ export default function EmergencyContactsPage() {
       <Card className="mb-4 flex flex-col items-center text-center gap-5">
         <button type="button" className={`p3-sos ${fill ? 'on' : ''}`} style={{ ['--p3-fill' as string]: `${fill}deg` }} aria-label="Hold for SOS"
           onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}
-          onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } }} onKeyUp={stop}><span>SOS</span></button>
+          onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } }} onKeyUp={stop} onBlur={stop}><span>SOS</span></button>
         <p className="text-sm mt-2">Hold for one and a half seconds. Nothing is called or sent until you choose.</p>
         <div className="flex flex-wrap gap-3 justify-center">
           <a className="p3-call" href="tel:112">Call 112</a><a className="p3-call" href="tel:108">Ambulance 108</a>
