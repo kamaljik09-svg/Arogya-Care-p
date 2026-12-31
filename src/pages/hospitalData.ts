@@ -9,9 +9,20 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
+type OverpassElement = {
+  type: string;
+  id: number;
+  tags?: Record<string, string | undefined>;
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+};
+type OverpassResponse = { elements?: OverpassElement[] };
+
 /** Only what OpenStreetMap really says. Unnamed or unplaced entries are dropped; nothing is filled in. */
-export function parseHospitals(data: any, me: { lat: number; lng: number }): Hospital[] {
-  return (data?.elements || []).flatMap((e: any) => {
+export function parseHospitals(data: unknown, me: { lat: number; lng: number }): Hospital[] {
+  const elements = (data as OverpassResponse | null)?.elements ?? [];
+  return elements.flatMap((e): Hospital[] => {
     const tags = e.tags || {}, lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
     if (!tags.name || typeof lat !== 'number' || typeof lng !== 'number') return [];
     return [{
