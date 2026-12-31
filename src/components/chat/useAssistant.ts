@@ -3,7 +3,6 @@ import { auth } from '../../backend/firebase';
 import { useRecords } from '../../data/useRecords';
 import { REPLIES, screen } from '../../../api/_lib/safety.js';
 import { useConsent } from '../../data/consent';
-import { useConsent } from '../../data/consent';
 
 export type Msg = { id: number; role: 'user' | 'assistant'; content: string; kind?: string };
 type Report = { title: string; reportDate: string; tests: unknown[] };
@@ -11,7 +10,6 @@ type Report = { title: string; reportDate: string; tests: unknown[] };
 /** Chat state lives in memory only. It is gone when the page closes. */
 export function useAssistant(mode: 'assistant' | 'mood') {
   const { items: reports } = useRecords<Report>('reports', 3);
-  const { consent: privacyConsent } = useConsent();
   const { consent: privacyConsent } = useConsent();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
@@ -40,7 +38,7 @@ export function useAssistant(mode: 'assistant' | 'mood') {
   }
 
   return {
-    messages, busy, error, pending, hasReports: reports.length > 0, aiSharing: privacyConsent?.aiSharing === true, aiSharing: privacyConsent?.aiSharing === true,
+    messages, busy, error, pending, hasReports: reports.length > 0, aiSharing: privacyConsent?.aiSharing === true,
     send(text: string) {
       const q = text.trim().slice(0, 1000);
       if (!q || busy) return;
