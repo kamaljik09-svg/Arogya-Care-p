@@ -49,41 +49,6 @@ const steps = [
   ['Follow your day', 'Log water, sleep and doses in one place.'],
 ];
 
-const screens = [
-  ['Today’s plan', 'Reports', 'Medicines', 'Water'],
-  ['Emergency', 'Sleep', 'Coach', 'Blood'],
-  ['Hospitals', 'Habits', 'Heart rate', 'BMI'],
-];
-
-const strip = ['Medicines', 'Health reports', 'Emergency help', 'Blood requests', 'Daily coach', 'Nearby hospitals'];
-
-const phoneViews = {
-  plan: {
-    label: "Today's plan",
-    rows: [
-      ['Water', '1,500 ml'],
-      ['Sleep', '7.5 h'],
-      ['Steps', '6,400'],
-    ],
-  },
-  meds: {
-    label: 'Medicines',
-    rows: [
-      ['Morning dose', 'Taken'],
-      ['Afternoon', '14:00'],
-      ['Night dose', '21:00'],
-    ],
-  },
-  vitals: {
-    label: 'Vitals & SOS',
-    rows: [
-      ['Heart rate', '72 bpm'],
-      ['BP', '118/78'],
-      ['Emergency', '112 / 108'],
-    ],
-  },
-} as const;
-
 const faqs = [
   ['Where is my health data stored?', 'Your entries and connected device readings are saved to your private account in Google Firebase, protected by per-user Firestore security rules.'],
   ['Can I download or delete my records?', 'Yes. You can export your data or delete your records and consent anytime from the Privacy page inside the app.'],
@@ -103,7 +68,6 @@ export default function LandingPage() {
   const { t } = useLanguage();
   const rootRef = useRef<HTMLDivElement>(null);
   const [worldGroup, setWorldGroup] = useState<'primary' | 'wellness'>('primary');
-  const [phoneTab, setPhoneTab] = useState<keyof typeof phoneViews>('plan');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
@@ -131,9 +95,9 @@ export default function LandingPage() {
         ease: 'power2.out',
         scrollTrigger: { trigger: '.hm .show', start: 'top 85%', end: 'top 40%', scrub: 1 },
       });
-      gsap.to('.hm .split .phone', {
-        rotateY: -10,
-        y: -14,
+      gsap.to('.hm .split .day-board', {
+        y: -18,
+        rotateY: -1.5,
         ease: 'none',
         scrollTrigger: { trigger: '.hm .split', start: 'top 80%', end: 'bottom 30%', scrub: 1.2 },
       });
@@ -168,38 +132,10 @@ export default function LandingPage() {
           </span>
         </nav>
 
-        <header className="hero">
-          <div className="wall" aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5].map(c => (
-              <div className="col" key={c}>
-                {[...screens[c % 3], ...screens[c % 3]].map((s, i) => (
-                  <div key={i} className={`mini${(i + c) % 3 === 0 ? ' g' : ''}`}>
-                    {s}
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-          <div className="shade" />
-          {[
-            [HeartPulse, '10%', '24%'],
-            [Activity, '85%', '22%'],
-            [Pill, '8%', '70%'],
-            [Droplet, '88%', '66%'],
-          ].map(([Icon, left, top], i) => {
-            const I = Icon as typeof Pill;
-            return (
-              <span key={i} className="float" aria-hidden="true" style={{ left: left as string, top: top as string, animationDelay: `${-i}s` }}>
-                <I size={22} />
-              </span>
-            );
-          })}
-          <motion.div className="in" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-            <div>
-              <span className="pill">{t('lp.heroPill')}</span>
+        <header className="hero" id="top">
+          <motion.div className="in" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
+            <div className="hero-copy">
+              <span className="pill"><span className="pill-dot" />{t('lp.heroPill')}</span>
               <h1>
                 {t('lp.heroTitle1')}
                 <br />
@@ -211,20 +147,33 @@ export default function LandingPage() {
                 <a href="tel:112" className="btn sos">{t('lp.call112')}</a>
                 <Link to="/tools" className="btn line">{t('public.tools')}</Link>
               </div>
+              <div className="hero-assurance">
+                <ShieldCheck size={17} />
+                <span>Private by design. Built for everyday care.</span>
+              </div>
             </div>
-            <div className="orb">
-              <Scene kind="heart" />
+            <div className="hero-visual">
+              <div className="orb">
+                <div className="orb-aura" aria-hidden="true" />
+                <svg className="hero-ecg" viewBox="0 0 720 120" preserveAspectRatio="none" aria-hidden="true">
+                  <path className="ecg-base" d="M0 68 H245 L278 68 L303 22 L330 104 L356 57 L380 68 H720" />
+                  <path className="ecg-trace" d="M0 68 H245 L278 68 L303 22 L330 104 L356 57 L380 68 H720" />
+                </svg>
+                <Scene kind="heart" />
+              </div>
+              <p className="scene-note">An illustrative heartbeat visual — not a live medical reading.</p>
             </div>
           </motion.div>
         </header>
 
-        <div className="strip" aria-hidden="true">
-          <div>
-            {[...strip, ...strip, ...strip, ...strip].map((s, i) => (
-              <span key={i}>{s}</span>
-            ))}
+        <section className="care-ribbon" aria-label="AarogyaCare essentials">
+          <div className="care-ribbon-inner">
+            <div className="ribbon-item"><HeartPulse /><span><b>Daily health</b><small>Keep routines in view</small></span></div>
+            <div className="ribbon-item"><Pill /><span><b>Medication care</b><small>Keep doses organised</small></span></div>
+            <div className="ribbon-item"><FileText /><span><b>Health records</b><small>Your reports in one place</small></span></div>
+            <div className="ribbon-item"><ShieldCheck /><span><b>Privacy controls</b><small>Stay in control of your data</small></span></div>
           </div>
-        </div>
+        </section>
 
         <section className="sec light center" id="features">
           <h2>{t('lp.whyTitle')}</h2>
@@ -276,40 +225,31 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="sec split">
-          <motion.div {...pop()}>
+        <section className="sec split" id="daily-care">
+          <motion.div className="split-copy" {...pop()}>
+            <span className="section-eyebrow">A CLEARER VIEW OF YOUR DAY</span>
             <h2>{t('lp.companionTitle')}</h2>
-            <p>Plan your day, tick off what you did and ask questions in plain language. For anything serious, see a doctor.</p>
-            <div className="phone-tabs" role="tablist" aria-label="Phone preview modes">
-              {(Object.keys(phoneViews) as Array<keyof typeof phoneViews>).map(key => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={phoneTab === key}
-                  className={`phone-tab ${phoneTab === key ? 'active' : ''}`}
-                  onClick={() => setPhoneTab(key)}
-                >
-                  {phoneViews[key].label}
-                </button>
-              ))}
+            <p>Bring everyday routines, medication schedules and important health records into one calm, organised space.</p>
+            <div className="split-actions">
+              <Link to="/login?mode=signup" className="btn">{t('lp.startJourney')}</Link>
+              <Link to="/tools" className="text-link">Explore health tools <span aria-hidden="true">↗</span></Link>
             </div>
-            <Link to="/login" className="btn">{t('lp.startJourney')}</Link>
           </motion.div>
-          <motion.div className="iso" {...pop(1)} aria-hidden="true">
-            <div className="plate" />
-            <div className="phone">
-              {phoneViews[phoneTab].label}
-              <b />
-              {phoneViews[phoneTab].rows.map(([k, v]) => (
-                <div className="phone-row" key={k}>
-                  <span>{k}</span>
-                  <span>{v}</span>
-                </div>
-              ))}
+          <motion.div className="day-board" {...pop(1)} aria-label="Illustrative desktop care dashboard preview">
+            <div className="day-board-top">
+              <div>
+                <span className="board-kicker">AAROGYACARE / DAILY OVERVIEW</span>
+                <h3>Your care, in one view</h3>
+              </div>
+              <span className="sample-label">Illustrative preview</span>
             </div>
-            <span className="float" style={{ left: '8%', top: '22%' }}><Siren size={20} /></span>
-            <span className="float" style={{ right: '8%', top: '45%', animationDelay: '-2s' }}><HeartPulse size={20} /></span>
+            <div className="day-board-grid">
+              <div className="day-board-item"><span className="day-icon"><Droplet size={20} /></span><span className="day-copy"><b>Hydration</b><small>Log water and review your weekly rhythm</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
+              <div className="day-board-item"><span className="day-icon"><Pill size={20} /></span><span className="day-copy"><b>Medicines</b><small>Keep your prescribed schedule organised</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
+              <div className="day-board-item"><span className="day-icon"><Activity size={20} /></span><span className="day-copy"><b>Sleep & activity</b><small>Review the routines you choose to track</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
+              <div className="day-board-item"><span className="day-icon"><FileText size={20} /></span><span className="day-copy"><b>Health reports</b><small>Keep important documents together</small></span><span className="day-arrow" aria-hidden="true">↗</span></div>
+            </div>
+            <p className="board-disclaimer">Preview only. Your dashboard uses records saved to your account.</p>
           </motion.div>
         </section>
 
@@ -359,7 +299,7 @@ export default function LandingPage() {
             </div>
             <div className="trust-card">
               <Globe2 size={28} color="#2CE0C3" style={{ marginBottom: 12 }} />
-              <h3>14 languages supported</h3>
+              <h3>8 languages available</h3>
               <p>Switch languages seamlessly across login, emergency tools, and core care pages.</p>
             </div>
             <div className="trust-card">

@@ -115,81 +115,114 @@ function ShadowDisc({ y = -1.55, scale = 1.3 }: { y?: number; scale?: number }) 
 
 function Heart() {
   const geo = useGeometry(() => {
-    const s = new THREE.Shape();
-    s.moveTo(0, -1.16);
-    s.bezierCurveTo(-1.76, -0.05, -1.42, 1.24, -0.56, 1.12);
-    s.bezierCurveTo(-0.18, 1.06, -0.02, 0.72, 0, 0.52);
-    s.bezierCurveTo(0.02, 0.72, 0.18, 1.06, 0.56, 1.12);
-    s.bezierCurveTo(1.42, 1.24, 1.76, -0.05, 0, -1.16);
-    return extrude(s, 0.62);
+    const shape = new THREE.Shape();
+    shape.moveTo(0, -1.18);
+    shape.bezierCurveTo(-0.72, -0.92, -1.55, -0.28, -1.52, 0.43);
+    shape.bezierCurveTo(-1.49, 1.05, -0.88, 1.32, -0.36, 1.08);
+    shape.bezierCurveTo(-0.16, 0.99, -0.04, 0.82, 0, 0.66);
+    shape.bezierCurveTo(0.04, 0.82, 0.16, 0.99, 0.36, 1.08);
+    shape.bezierCurveTo(0.88, 1.32, 1.49, 1.05, 1.52, 0.43);
+    shape.bezierCurveTo(1.55, -0.28, 0.72, -0.92, 0, -1.18);
+    return extrude(shape, 0.58);
   });
-  const pulseRing = useRef<THREE.Mesh>(null);
+  const aorta = useGeometry(() => new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.34, 0.84, 0.02),
+      new THREE.Vector3(-0.34, 1.28, 0.03),
+      new THREE.Vector3(-0.12, 1.62, 0.02),
+      new THREE.Vector3(0.28, 1.64, 0.01),
+      new THREE.Vector3(0.48, 1.36, 0.01),
+      new THREE.Vector3(0.43, 1.08, 0.02),
+    ]),
+    56, 0.125, 14, false,
+  ));
+  const vesselBranchLeft = useGeometry(() => new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.18, 1.5, 0.02),
+      new THREE.Vector3(-0.3, 1.8, 0.02),
+      new THREE.Vector3(-0.36, 2.0, 0.02),
+    ]),
+    24, 0.067, 10, false,
+  ));
+  const vesselBranchCenter = useGeometry(() => new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.02, 1.59, 0.02),
+      new THREE.Vector3(0.04, 1.88, 0.02),
+      new THREE.Vector3(0.06, 2.02, 0.02),
+    ]),
+    24, 0.064, 10, false,
+  ));
+  const vesselBranchRight = useGeometry(() => new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.25, 1.57, 0.02),
+      new THREE.Vector3(0.4, 1.82, 0.02),
+      new THREE.Vector3(0.48, 1.96, 0.02),
+    ]),
+    24, 0.061, 10, false,
+  ));
+  const coronaryLeft = useGeometry(() => new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.04, 0.52, 0.34),
+      new THREE.Vector3(-0.28, 0.42, 0.39),
+      new THREE.Vector3(-0.66, 0.12, 0.34),
+      new THREE.Vector3(-0.92, -0.28, 0.28),
+      new THREE.Vector3(-0.82, -0.68, 0.25),
+    ]),
+    48, 0.035, 8, false,
+  ));
+  const coronaryRight = useGeometry(() => new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.02, 0.5, 0.35),
+      new THREE.Vector3(0.36, 0.32, 0.39),
+      new THREE.Vector3(0.7, 0.02, 0.34),
+      new THREE.Vector3(0.88, -0.36, 0.28),
+      new THREE.Vector3(0.72, -0.68, 0.25),
+    ]),
+    48, 0.032, 8, false,
+  ));
+
   const heartMat = useRef<THREE.MeshPhysicalMaterial>(null);
-  const coreMat = useRef<THREE.MeshPhysicalMaterial>(null);
-  const ref = useMotion((g, t) => {
-    // Realistic ~72 BPM human cardiac lub-dub cycle (0.84s)
-    const p = (t % 0.84) / 0.84;
-    const lub = Math.exp(-((p - 0.14) ** 2) * 280);
-    const dub = 0.72 * Math.exp(-((p - 0.34) ** 2) * 300);
-    const beat = lub + dub;
-    g.scale.set(1 + beat * 0.2, 1 + beat * 0.22, 1 + beat * 0.16);
-    g.rotation.y = Math.sin(t * 0.55) * 0.42;
-    g.position.y = Math.sin(t * 0.9) * 0.05;
-    if (heartMat.current) {
-      heartMat.current.emissiveIntensity = 0.18 + beat * 0.45;
-    }
-    if (coreMat.current) {
-      coreMat.current.emissiveIntensity = 0.35 + beat * 1.35;
-    }
-    if (pulseRing.current) {
-      const wave = (p - 0.1 + 1) % 1;
-      pulseRing.current.scale.setScalar(0.9 + wave * 1.05);
-      (pulseRing.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, (1 - wave) * 0.48);
-    }
+  const ref = useMotion((group, elapsed) => {
+    // A restrained double-beat visual cycle; illustrative only, not a vital sign.
+    const phase = (elapsed % 0.92) / 0.92;
+    const lub = Math.exp(-((phase - 0.12) ** 2) * 190);
+    const dub = 0.58 * Math.exp(-((phase - 0.31) ** 2) * 230);
+    const beat = Math.min(1, lub + dub);
+    group.scale.set(1 + beat * 0.035, 1 + beat * 0.042, 1 + beat * 0.026);
+    group.rotation.y = Math.sin(elapsed * 0.34) * 0.075;
+    group.rotation.x = Math.sin(elapsed * 0.26) * 0.018;
+    group.position.y = Math.sin(elapsed * 0.68) * 0.025;
+    if (heartMat.current) heartMat.current.emissiveIntensity = 0.025 + beat * 0.07;
   });
+
   return (
     <group>
       <group ref={ref}>
-        {/* Main sculpted crimson heart */}
-        <mesh geometry={geo} rotation={[0, 0, -0.06]}>
+        <mesh geometry={geo} rotation={[0, 0, -0.035]}>
           <meshPhysicalMaterial
             ref={heartMat}
-            color="#C92A2A"
-            emissive="#7F1D1D"
-            emissiveIntensity={0.2}
-            roughness={0.2}
-            metalness={0.06}
-            clearcoat={0.92}
-            clearcoatRoughness={0.12}
-            sheen={0.4}
-            sheenColor="#FCA5A5"
+            color="#A92330"
+            emissive="#5F111B"
+            emissiveIntensity={0.03}
+            roughness={0.34}
+            metalness={0.025}
+            clearcoat={0.48}
+            clearcoatRoughness={0.24}
+            sheen={0.18}
+            sheenColor="#E9A0A1"
           />
         </mesh>
-        {/* Aortic arch & superior vessel */}
-        <mesh position={[0.16, 0.98, 0.02]} rotation={[0, 0, -0.35]}>
-          <torusGeometry args={[0.26, 0.11, 16, 32, Math.PI]} />
-          <Mat color="#991B1B" rough={0.25} clearcoat={0.85} />
-        </mesh>
-        <mesh position={[-0.22, 0.96, 0.06]} rotation={[0, 0, 0.25]}>
-          <cylinderGeometry args={[0.1, 0.12, 0.48, 20]} />
-          <Mat color="#B91C1C" rough={0.25} clearcoat={0.85} />
-        </mesh>
-        {/* Blinking systolic core highlight */}
-        <mesh position={[-0.14, 0.12, 0.45]} scale={[0.42, 0.42, 0.22]}>
-          <sphereGeometry args={[0.36, 24, 24]} />
-          <meshPhysicalMaterial ref={coreMat} color="#FF6B5C" emissive="#EF4444" emissiveIntensity={0.45} roughness={0.16} clearcoat={0.95} />
-        </mesh>
+        <mesh geometry={aorta}><Mat color="#7E1D29" rough={0.31} clearcoat={0.42} metal={0.025} /></mesh>
+        <mesh geometry={vesselBranchLeft}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
+        <mesh geometry={vesselBranchCenter}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
+        <mesh geometry={vesselBranchRight}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
+        <mesh geometry={coronaryLeft}><Mat color="#D45A62" rough={0.38} clearcoat={0.28} metal={0.01} /></mesh>
+        <mesh geometry={coronaryRight}><Mat color="#D45A62" rough={0.38} clearcoat={0.28} metal={0.01} /></mesh>
       </group>
-      <mesh ref={pulseRing}>
-        <ringGeometry args={[1.18, 1.25, 48]} />
-        <meshBasicMaterial color="#FF6B5C" transparent opacity={0.35} side={THREE.DoubleSide} />
-      </mesh>
-      <OrbitNodes radius={1.9} color="#FF6B5C" count={3} />
-      <ShadowDisc y={-1.65} scale={1.35} />
+      <ShadowDisc y={-1.54} scale={1.42} />
     </group>
   );
 }
-
 function Drop() {
   const geo = useGeometry(dropGeometry);
   const ring = useRef<THREE.Mesh>(null);
@@ -537,8 +570,8 @@ function InteractiveRig({ children }: { children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ pointer }) => {
     if (!ref.current) return;
-    const targetY = Math.sin(window.scrollY / 500) * 0.55 + pointer.x * 0.42;
-    const targetX = -pointer.y * 0.28 + 0.08;
+    const targetY = Math.sin(window.scrollY / 760) * 0.16 + pointer.x * 0.13;
+    const targetX = -pointer.y * 0.09 + 0.025;
     ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, targetY, 0.08);
     ref.current.rotation.x = THREE.MathUtils.lerp(ref.current.rotation.x, targetX, 0.08);
   });
