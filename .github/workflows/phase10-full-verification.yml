@@ -26,6 +26,8 @@ jobs:
         run: npx tsc --noEmit
       - name: ESLint
         run: npm run lint
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
       - name: Production build
         run: npm run build
       - name: Unit and collection tests
