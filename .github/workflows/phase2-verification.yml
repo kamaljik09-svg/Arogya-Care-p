@@ -1,0 +1,30 @@
+name: Phase 2 dashboard verification
+
+on:
+  pull_request:
+    branches:
+      - feature/arogya-care-phase1
+  push:
+    branches:
+      - feature/arogya-care-phase2
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
