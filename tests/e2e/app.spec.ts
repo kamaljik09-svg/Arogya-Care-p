@@ -62,16 +62,37 @@ test('consent is required and a Bluetooth reading is saved on desktop', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
 });
 
-test('AI sharing permission can be enabled and withdrawn independently', async ({ page }) => {
+test('AI sharing off blocks network calls, opt-in enables them, and withdrawal blocks again', async ({ page }) => {
+  const sent: Array<Record<string, unknown>> = [];
+  await page.route('**/api/agent', async route => {
+    sent.push(route.request().postDataJSON() as Record<string, unknown>);
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: 'Test-only reply', kind: 'model' }) });
+  });
   await signIn(page);
   await page.goto('/devices');
   await agree(page);
+  await page.goto('/ai-assistant');
+  await page.getByLabel('Your message').fill('How can I sleep better?');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText(/AI sharing is off/).first()).toBeVisible();
+  expect(sent).toHaveLength(0);
   await page.goto('/privacy');
-  await expect(page.getByText(/AI coach sharing is off/)).toBeVisible();
   await page.getByRole('button', { name: 'Turn AI sharing on' }).click();
   await expect(page.getByText(/AI coach sharing is on/)).toBeVisible();
+  await page.goto('/ai-assistant');
+  await page.getByLabel('Your message').fill('How can I sleep better?');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText('Test-only reply')).toBeVisible();
+  expect(sent).toHaveLength(1);
+  expect(sent[0].aiSharing).toBe(true);
+  await page.goto('/privacy');
   await page.getByRole('button', { name: 'Turn AI sharing off' }).click();
   await expect(page.getByText(/AI coach sharing is off/)).toBeVisible();
+  await page.goto('/ai-assistant');
+  await page.getByLabel('Your message').fill('What is a healthy sleep routine?');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText(/AI sharing is off/).first()).toBeVisible();
+  expect(sent).toHaveLength(1);
 });
 
 test('download and delete the account', async ({ page }) => {
@@ -100,7 +121,7 @@ test('core feature routes render at desktop resolutions without horizontal overf
   await page.goto('/dashboard');
   await expect(page.getByRole('heading', { name: 'Your health data, your choice' })).toBeVisible();
   await agree(page);
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.locator('h1.ui-title')).toBeVisible();
 
   const routes = ['/dashboard', '/bmi', '/water-tracker', '/medications', '/workout', '/menstruation', '/mental-health', '/reports', '/devices', '/achievements', '/habit-tracker', '/nearby', '/ai-assistant', '/ai-mood-companion', '/emergency-contacts', '/doctor-booking', '/blood', '/privacy', '/tools'];
   for (const width of [1366, 1440, 1920]) {
