@@ -13,8 +13,14 @@ const waNumber = (p: string) => { const d = p.replace(/\D/g, '').replace(/^0/, '
 
 function readOld(): Contact[] {
   try {
-    const list = JSON.parse(localStorage.getItem(OLD_KEY) || '[]');
-    return list.map((c: any) => ({ name: String(c.name), relation: String(c.relationship || ''), phone: clean(`${c.countryCode || ''}${c.phone}`), primary: !!c.isPrimary }));
+    const list: unknown = JSON.parse(localStorage.getItem(OLD_KEY) || '[]');
+    if (!Array.isArray(list)) return [];
+    return list.filter((c): c is Record<string, unknown> => !!c && typeof c === 'object').map(c => ({
+      name: String(c.name ?? ''),
+      relation: String(c.relationship ?? ''),
+      phone: clean(`${String(c.countryCode ?? '')}${String(c.phone ?? '')}`),
+      primary: c.isPrimary === true,
+    }));
   } catch { return []; }
 }
 
