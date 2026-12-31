@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../ui';
+import { Link } from 'react-router-dom';
+import { useConsent } from '../../data/consent';
 import { useAssistant } from './useAssistant';
 import '../../pages/part3.css';
 
@@ -7,6 +9,7 @@ type Recognition = { lang: string; start(): void; stop(): void; onresult: ((e: a
 
 export default function ChatPanel({ mode, intro, compact = false }: { mode: 'assistant' | 'mood'; intro: string; compact?: boolean }) {
   const chat = useAssistant(mode);
+  const { consent } = useConsent();
   const [text, setText] = useState('');
   const [speak, setSpeak] = useState(false);
   const [listening, setListening] = useState(false);
@@ -36,6 +39,7 @@ export default function ChatPanel({ mode, intro, compact = false }: { mode: 'ass
   return (
     <div className="flex flex-col gap-3 min-h-0 flex-1">
       <p className="text-sm">{intro} It does not diagnose or set doses. Emergency: <a className="underline" href="tel:112">112</a>, ambulance <a className="underline" href="tel:108">108</a>, Tele-MANAS <a className="underline" href="tel:14416">14416</a>.</p>
+      {!consent?.aiSharing && <p className="text-sm" role="status">AI sharing is off. Emergency questions still receive an on-device safety response. To use the AI service, <Link className="underline font-semibold" to="/privacy">enable AI sharing in Privacy</Link>.</p>}
       <div ref={list} className={`space-y-2 overflow-y-auto ${compact ? 'flex-1 min-h-0' : 'h-[45vh]'}`} aria-live="polite">
         {!chat.messages.length && <p className="text-sm opacity-70">No messages yet. This chat is not saved.</p>}
         {chat.messages.map((m) => (
