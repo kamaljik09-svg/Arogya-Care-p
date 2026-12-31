@@ -13,19 +13,6 @@ import './home.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const tilt = {
-  onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const rx = (0.5 - (e.clientY - r.top) / r.height) * 10;
-    const ry = ((e.clientX - r.left) / r.width - 0.5) * 10;
-    e.currentTarget.style.transform = `perspective(900px) rotateY(${ry}deg) rotateX(${rx}deg)`;
-  },
-  onPointerLeave: (e: React.PointerEvent<HTMLElement>) => {
-    e.currentTarget.style.transform = '';
-  },
-};
-
 const worlds: readonly { kind: SceneKind; label: string; title: string; body: string }[] = [
   { kind: 'capsule', label: 'Medicines', title: 'Medicines', body: 'Your doctor’s schedule, ticked off dose by dose.' },
   { kind: 'blood', label: 'Blood Network', title: 'Blood network', body: 'Requests are reviewed by a person before donors see them.' },
@@ -181,7 +168,7 @@ export default function LandingPage() {
           <div className="bento">
             {features.map(([Icon, title, body], i) => (
               <motion.div key={title} className="hm-tile" {...pop(i % 3)}>
-                <div {...tilt}>
+                <div className="hm-tile-content">
                   <Icon />
                   <h3>{title}</h3>
                   <p>{body}</p>
