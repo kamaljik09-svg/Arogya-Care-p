@@ -72,7 +72,7 @@ export const Modal = ({ open, title, onClose, children }: { open: boolean; title
   );
 };
 
-export type SceneKind = 'heart' | 'drop' | 'capsule' | 'moon' | 'lungs' | 'brain' | 'hospital' | 'blood' | 'watch' | 'cycle';
+export type SceneKind = 'heart' | 'drop' | 'capsule' | 'moon' | 'lungs' | 'brain' | 'hospital' | 'blood' | 'watch' | 'cycle' | 'dumbbell' | 'flame' | 'report' | 'emergency' | 'calendar' | 'trophy' | 'shield' | 'globe';
 
 const Scene3D = lazy(() => import('./scene/Scene3D'));
 
@@ -96,7 +96,7 @@ class Fallback extends React.Component<{ still: React.ReactNode; children: React
 
 export const Scene = ({ kind }: { kind: SceneKind }) => {
   const host = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(true);
+  const [near, setNear] = useState(false);
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
     const m = matchMedia('(prefers-reduced-motion: reduce)');
@@ -105,7 +105,8 @@ export const Scene = ({ kind }: { kind: SceneKind }) => {
     return () => m.removeEventListener('change', change);
   }, []);
   useEffect(() => {
-    if (!host.current || !('IntersectionObserver' in window)) return;
+    if (!host.current) return;
+    if (!('IntersectionObserver' in window)) { setNear(true); return; }
     // The canvas is removed when far off screen, which also frees its WebGL context.
     const o = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '200px' });
     o.observe(host.current);

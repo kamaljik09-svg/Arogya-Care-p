@@ -4,9 +4,11 @@ on:
   pull_request:
     branches:
       - feature/arogya-care-phase9
+      - feature/arogya-care-phase10
   push:
     branches:
       - feature/arogya-care-phase10
+      - feature/arogya-care-3d-experience
   workflow_dispatch:
 
 permissions:

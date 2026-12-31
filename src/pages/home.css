@@ -183,3 +183,108 @@
   .hm .ecg-trace { animation: none; stroke-dashoffset: 0; }
   .hm .btn, .hm-tile, .hm .show article, .hm .day-board-item { transition: none !important; }
 }
+
+
+/* Phase 11 — cinematic anatomical-heart hero */
+.hm .hero {
+  background:
+    radial-gradient(ellipse at 76% 46%, rgba(133, 22, 39, .24), transparent 37%),
+    radial-gradient(ellipse at 7% 94%, rgba(92, 19, 34, .18), transparent 34%),
+    linear-gradient(112deg, #08090C 0%, #130D11 53%, #1D0D13 100%);
+}
+.hm .hero::before {
+  opacity: .72;
+  background:
+    radial-gradient(ellipse at 70% 17%, rgba(223, 92, 101, .12), transparent 25%),
+    radial-gradient(ellipse at 92% 84%, rgba(151, 29, 44, .14), transparent 28%);
+}
+.hm .hero h1 span { color: #F08086; }
+.hm .hero .pill {
+  color: #F4C8C9;
+  border-color: rgba(220, 108, 116, .3);
+  background: rgba(151, 29, 44, .12);
+}
+.hm .hero .pill-dot { background: #F08086; box-shadow: 0 0 0 4px rgba(240,128,134,.14); }
+.hm .hero .hero-assurance { color: #C8AEB1; }
+.hm .hero .hero-assurance svg { color: #E58A91; }
+.hm .orb {
+  min-height: 620px;
+  height: min(66vw, 700px);
+  filter: drop-shadow(0 38px 60px rgba(0,0,0,.46));
+}
+.hm .orb-aura {
+  width: min(98%, 650px);
+  background: radial-gradient(circle, rgba(155, 31, 49, .25) 0%, rgba(88, 15, 29, .13) 43%, transparent 72%);
+  animation: heart-aura 5.2s ease-in-out infinite;
+}
+.hm .orb-aura::before {
+  border-color: rgba(230, 143, 149, .11);
+  box-shadow: 0 0 76px rgba(151, 29, 44, .16), inset 0 0 52px rgba(151, 29, 44, .07);
+}
+.hm .orb .ui-scene { min-height: 600px; }
+.hm .hero-ecg { inset: auto -10% 22% -10%; opacity: .74; }
+.hm .ecg-base { stroke: rgba(227, 113, 121, .16); }
+.hm .ecg-trace {
+  stroke: #D86A73;
+  filter: drop-shadow(0 0 9px rgba(216, 106, 115, .56));
+}
+.hm .scene-note { color: rgba(245, 213, 215, .58); }
+@keyframes heart-aura {
+  0%, 100% { transform: scale(.96); opacity: .72; }
+  50% { transform: scale(1.035); opacity: 1; }
+}
+@media (min-width: 1500px) {
+  .hm .hero .in { width: min(1440px, 100%); }
+  .hm .orb { height: 720px; }
+}
+@media (max-width: 1100px) {
+  .hm .hero .in { grid-template-columns: minmax(0,1fr) minmax(360px,.9fr); gap: 24px; }
+  .hm .orb { min-height: 520px; height: 52vw; }
+  .hm .orb .ui-scene { min-height: 500px; }
+}
+@media (max-width: 760px) {
+  .hm .hero .in { grid-template-columns: 1fr; }
+  .hm .orb { min-height: 420px; height: 440px; }
+  .hm .orb .ui-scene { min-height: 420px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm .orb-aura { animation: none; }
+}
+
+
+/* Phase 11 — 3D feature objects replace flat feature symbols */
+.hm .hm-tile { min-height: 236px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 25px 28px 28px; }
+.hm .hm-tile-content { display: grid; grid-template-columns: 92px minmax(0,1fr); align-items: center; column-gap: 20px; }
+.hm .hm-tile .ui-scene { grid-column: 1; grid-row: 1 / span 2; width: 92px; height: 108px; min-height: 108px; margin: 0; overflow: visible; }
+.hm .hm-tile .ui-scene canvas { width: 100%; height: 100%; }
+.hm .hm-tile .ui-scene .still-3d { width: 100%; height: 100%; padding: 0; background: transparent; border-radius: 0; }
+.hm .hm-tile h3 { grid-column: 2; margin: 0 0 7px; align-self: end; }
+.hm .hm-tile p { grid-column: 2; align-self: start; }
+.hm .hm-tile .hm-tile-content { transform-style: preserve-3d; }
+.hm .hm-tile:hover .ui-scene { transform: translateY(-3px) rotateY(-5deg); transition: transform .35s ease; }
+@media(max-width:760px) {
+  .hm .hm-tile-content { grid-template-columns: 76px minmax(0,1fr); column-gap: 15px; }
+  .hm .hm-tile .ui-scene { width: 76px; height: 92px; min-height: 92px; }
+}
+
+
+/* Phase 11 — sculptural 3D identity marks and care preview objects */
+.hm nav .landing-brand-3d { display: inline-block; width: 38px; height: 38px; flex: 0 0 38px; overflow: visible; }
+.hm nav .landing-brand-3d .ui-scene { width: 38px; height: 38px; min-height: 38px; }
+.hm .day-board-item .day-icon { width: 54px; height: 54px; flex: 0 0 54px; display: grid; place-items: center; background: transparent; overflow: visible; }
+.hm .day-board-item .day-icon .ui-scene { width: 54px; height: 54px; min-height: 54px; }
+.hm .day-board-item .day-icon .ui-scene .still-3d { width: 100%; height: 100%; padding: 0; background: transparent; }
+.hm .trust-card > .ui-scene { width: 78px; height: 78px; min-height: 78px; margin: 0 0 14px; }
+.hm .trust-card > .ui-scene .still-3d { width: 100%; height: 100%; padding: 0; background: transparent; }
+
+
+/* Phase 11 — 3D objects across the ribbon and assurance indicators */
+.hm .ribbon-item .ribbon-scene {
+  display: inline-block; width: 46px; height: 46px; flex: 0 0 46px;
+  position: relative; overflow: visible; border: 0; background: transparent;
+}
+.hm .ribbon-item .ribbon-scene .ui-scene { width: 46px; height: 46px; min-height: 46px; }
+.hm .ribbon-item .ribbon-scene .ui-scene .still-3d { width: 100%; height: 100%; padding: 0; border-radius: 0; background: transparent; }
+.hm .hero-assurance-scene { display: inline-block; width: 24px; height: 24px; flex: 0 0 24px; }
+.hm .hero-assurance-scene .ui-scene { width: 24px; height: 24px; min-height: 24px; }
+.hm .hero-assurance-scene .still-3d { width: 100%; height: 100%; padding: 0; background: transparent; }

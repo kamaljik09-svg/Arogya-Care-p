@@ -24,3 +24,58 @@
 @media(max-width:760px){.ui-page:has(>.dash-shell){width:calc(100% - 32px)}.dash-overview{grid-template-columns:1fr}.dash-heart-card{min-height:240px}.dash-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-emergency{align-items:flex-start;flex-direction:column}.dash-insights .grid{grid-template-columns:1fr}}
 @media(max-width:520px){.dash-metrics{gap:9px}.dash-metrics>div>.ui-card{min-height:105px;padding:15px}.dash-tool-grid{grid-template-columns:1fr}.dash-tool-card{min-height:94px;padding:16px}}
 @media(prefers-reduced-motion:reduce){.dash-tool-card,.dash-tool-arrow{transition:none}}
+
+
+/* Phase 11 — dashboard heart becomes the visual anchor */
+.dash-overview { grid-template-columns: minmax(0,1.28fr) minmax(390px,.92fr); gap: clamp(20px,2.2vw,36px); }
+.dash-heart-card {
+  min-height: 392px;
+  padding: 22px 24px 18px;
+  display: grid;
+  grid-template-rows: auto minmax(250px,1fr) auto;
+  align-items: center;
+  justify-items: center;
+  overflow: hidden;
+  color: #F8EDEF;
+  border: 1px solid rgba(198,76,88,.32);
+  background:
+    radial-gradient(ellipse at 50% 54%, rgba(158,33,50,.24), transparent 52%),
+    linear-gradient(145deg, #160F14 0%, #211016 58%, #110D11 100%);
+  box-shadow: 0 22px 54px rgba(78,17,28,.15), inset 0 1px 0 rgba(255,255,255,.055);
+}
+.dash-heart-card:hover { transform: none; box-shadow: 0 22px 54px rgba(78,17,28,.15), inset 0 1px 0 rgba(255,255,255,.055); }
+.dash-heart-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dash-heart-meta strong { color: #FFF5F5; font-size: .95rem; font-weight: 650; letter-spacing: -.02em; }
+.dash-heart-tag { color: #E7A0A5; border: 1px solid rgba(218,113,122,.28); background: rgba(151,29,44,.16); padding: 6px 10px; border-radius: 999px; font-size: .64rem; letter-spacing: .12em; font-weight: 750; }
+.dash-heart-card .ui-scene { width: min(100%, 420px); height: 282px; min-height: 260px; }
+.dash-heart-note { margin: -3px 0 0; color: rgba(238,203,207,.56); font-size: .68rem; line-height: 1.4; text-align: center; }
+.dash-metrics>div>.ui-card { border-radius: 18px; min-height: 148px; padding: 26px 28px; box-shadow: 0 14px 32px rgba(22,42,34,.055); transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease, border-color .32s ease; }
+.dash-metrics>div:hover>.ui-card { transform: translateY(-5px); border-color: color-mix(in srgb,var(--brand) 28%,var(--border)); box-shadow: 0 22px 42px rgba(22,42,34,.09); }
+.dash-tool-card { border-radius: 18px; min-height: 122px; }
+@media(max-width:1100px) {
+  .dash-overview { grid-template-columns: minmax(0,1.1fr) minmax(340px,.9fr); }
+  .dash-heart-card { min-height: 360px; }
+}
+@media(max-width:760px) {
+  .dash-overview { grid-template-columns: 1fr; }
+  .dash-heart-card { min-height: 330px; }
+}
+
+
+/* Phase 11 — every dashboard tool uses its own compact 3D object */
+.dash-tool-icon {
+  width: 76px; height: 76px; flex: 0 0 76px; display: grid; place-items: center;
+  border: 0; border-radius: 14px; background: transparent; overflow: visible;
+  filter: drop-shadow(0 10px 14px rgba(20,35,30,.12));
+}
+.dash-tool-icon .ui-scene { width: 76px; height: 76px; min-height: 76px; }
+.dash-tool-icon .ui-scene canvas,.dash-tool-icon .ui-scene .still-3d { width: 100%; height: 100%; }
+.dash-tool-icon .ui-scene .still-3d { padding: 0; border-radius: 0; background: transparent; }
+.dash-tool-card { align-items: center; min-height: 132px; }
+.dash-tool-card:hover .dash-tool-icon { transform: translateY(-3px) scale(1.04); transition: transform .32s ease; }
+@media(max-width:760px) {
+  .dash-tool-icon { width: 64px; height: 64px; flex-basis: 64px; }
+  .dash-tool-icon .ui-scene { width: 64px; height: 64px; min-height: 64px; }
+}
+
+.dash-heart-card .ui-scene canvas { width: 100%; height: 100%; }

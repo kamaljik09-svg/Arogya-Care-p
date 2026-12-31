@@ -114,112 +114,137 @@ function ShadowDisc({ y = -1.55, scale = 1.3 }: { y?: number; scale?: number }) 
 }
 
 function Heart() {
-  const geo = useGeometry(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, -1.18);
-    shape.bezierCurveTo(-0.72, -0.92, -1.55, -0.28, -1.52, 0.43);
-    shape.bezierCurveTo(-1.49, 1.05, -0.88, 1.32, -0.36, 1.08);
-    shape.bezierCurveTo(-0.16, 0.99, -0.04, 0.82, 0, 0.66);
-    shape.bezierCurveTo(0.04, 0.82, 0.16, 0.99, 0.36, 1.08);
-    shape.bezierCurveTo(0.88, 1.32, 1.49, 1.05, 1.52, 0.43);
-    shape.bezierCurveTo(1.55, -0.28, 0.72, -0.92, 0, -1.18);
-    return extrude(shape, 0.58);
+  // A softly sculpted myocardial form: broad upper chambers, a tapered ventricular
+  // apex, and subtle surface variation. This is an illustrative visual, not anatomy data.
+  const body = useGeometry(() => {
+    const geometry = new THREE.SphereGeometry(1, 128, 96);
+    const position = geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      const y = position.getY(i);
+      const z = position.getZ(i);
+      const lower = Math.max(0, -y);
+      const upper = Math.exp(-(((y - 0.28) / 0.52) ** 2));
+      const lobe = 0.13 * Math.exp(-(
+        (((Math.abs(x) - 0.48) / 0.23) ** 2) +
+        (((y - 0.38) / 0.3) ** 2)
+      ));
+      const notch = 0.14 * Math.exp(-(
+        ((x / 0.16) ** 2) + (((y - 0.82) / 0.19) ** 2)
+      ));
+      const surface = 0.009 * Math.sin(x * 17 + y * 11) * Math.sin(z * 13 - y * 8);
+      const width = 0.77 + 0.12 * upper - 0.22 * lower + lobe + surface;
+      const px = x * width - 0.13 * lower ** 1.35;
+      const py = y * 1.2 - notch * 0.12;
+      const pz = z * (0.56 + 0.045 * upper + 0.035 * lower) * (1 + surface * 0.6);
+      position.setXYZ(i, px, py, pz);
+    }
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    return geometry;
   });
-  const aorta = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.34, 0.84, 0.02),
-      new THREE.Vector3(-0.34, 1.28, 0.03),
-      new THREE.Vector3(-0.12, 1.62, 0.02),
-      new THREE.Vector3(0.28, 1.64, 0.01),
-      new THREE.Vector3(0.48, 1.36, 0.01),
-      new THREE.Vector3(0.43, 1.08, 0.02),
-    ]),
-    56, 0.125, 14, false,
-  ));
-  const vesselBranchLeft = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.18, 1.5, 0.02),
-      new THREE.Vector3(-0.3, 1.8, 0.02),
-      new THREE.Vector3(-0.36, 2.0, 0.02),
-    ]),
-    24, 0.067, 10, false,
-  ));
-  const vesselBranchCenter = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.02, 1.59, 0.02),
-      new THREE.Vector3(0.04, 1.88, 0.02),
-      new THREE.Vector3(0.06, 2.02, 0.02),
-    ]),
-    24, 0.064, 10, false,
-  ));
-  const vesselBranchRight = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.25, 1.57, 0.02),
-      new THREE.Vector3(0.4, 1.82, 0.02),
-      new THREE.Vector3(0.48, 1.96, 0.02),
-    ]),
-    24, 0.061, 10, false,
-  ));
-  const coronaryLeft = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.04, 0.52, 0.34),
-      new THREE.Vector3(-0.28, 0.42, 0.39),
-      new THREE.Vector3(-0.66, 0.12, 0.34),
-      new THREE.Vector3(-0.92, -0.28, 0.28),
-      new THREE.Vector3(-0.82, -0.68, 0.25),
-    ]),
-    48, 0.035, 8, false,
-  ));
-  const coronaryRight = useGeometry(() => new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.02, 0.5, 0.35),
-      new THREE.Vector3(0.36, 0.32, 0.39),
-      new THREE.Vector3(0.7, 0.02, 0.34),
-      new THREE.Vector3(0.88, -0.36, 0.28),
-      new THREE.Vector3(0.72, -0.68, 0.25),
-    ]),
-    48, 0.032, 8, false,
-  ));
+
+  const makeTube = (points: [number, number, number][], radius: number, segments = 52) =>
+    new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z))),
+      segments,
+      radius,
+      14,
+      false,
+    );
+
+  // Aortic arch and its three superior branches.
+  const aorta = useGeometry(() => makeTube([
+    [-0.18, 0.78, 0.04], [-0.22, 1.12, 0.02], [-0.12, 1.42, 0.01],
+    [0.12, 1.53, 0.0], [0.38, 1.43, -0.01], [0.49, 1.16, 0.0],
+    [0.43, 0.91, 0.04],
+  ], 0.135, 72));
+  const archLeft = useGeometry(() => makeTube([
+    [-0.13, 1.39, 0], [-0.24, 1.65, -0.02], [-0.32, 1.82, -0.02],
+  ], 0.061, 28));
+  const archCentre = useGeometry(() => makeTube([
+    [0.05, 1.48, 0], [0.06, 1.76, -0.02], [0.08, 1.9, -0.02],
+  ], 0.06, 28));
+  const archRight = useGeometry(() => makeTube([
+    [0.25, 1.47, 0], [0.38, 1.69, -0.02], [0.44, 1.82, -0.02],
+  ], 0.057, 28));
+
+  // Pulmonary trunk, superior vena cava and inferior vena cava.
+  const pulmonary = useGeometry(() => makeTube([
+    [0.12, 0.72, 0.38], [0.26, 0.98, 0.48], [0.5, 1.13, 0.4],
+    [0.79, 1.08, 0.27], [0.96, 0.91, 0.2],
+  ], 0.105, 54));
+  const venaSuperior = useGeometry(() => makeTube([
+    [0.62, 1.56, -0.04], [0.64, 1.2, -0.02], [0.61, 0.9, 0.02],
+  ], 0.105, 36));
+  const venaInferior = useGeometry(() => makeTube([
+    [0.49, -1.36, -0.02], [0.5, -1.03, -0.02], [0.52, -0.65, 0.02],
+  ], 0.105, 36));
+
+  // Coronary arteries follow the front contour of the ventricles.
+  const coronaryLad = useGeometry(() => makeTube([
+    [-0.04, 0.48, 0.51], [-0.17, 0.2, 0.57], [-0.2, -0.14, 0.56],
+    [-0.28, -0.48, 0.49], [-0.34, -0.73, 0.38],
+  ], 0.034, 48));
+  const coronaryCircumflex = useGeometry(() => makeTube([
+    [-0.05, 0.47, 0.51], [0.18, 0.37, 0.55], [0.43, 0.17, 0.49],
+    [0.57, -0.1, 0.39], [0.55, -0.36, 0.31],
+  ], 0.032, 48));
+  const coronaryBranch = useGeometry(() => makeTube([
+    [-0.18, 0.16, 0.56], [-0.43, 0.02, 0.5], [-0.6, -0.23, 0.4],
+  ], 0.024, 32));
+  const coronaryRight = useGeometry(() => makeTube([
+    [0.1, 0.36, 0.55], [0.32, 0.1, 0.51], [0.39, -0.2, 0.43],
+  ], 0.022, 32));
 
   const heartMat = useRef<THREE.MeshPhysicalMaterial>(null);
   const ref = useMotion((group, elapsed) => {
-    // A restrained double-beat visual cycle; illustrative only, not a vital sign.
-    const phase = (elapsed % 0.92) / 0.92;
-    const lub = Math.exp(-((phase - 0.12) ** 2) * 190);
-    const dub = 0.58 * Math.exp(-((phase - 0.31) ** 2) * 230);
+    // Visible, restrained lub-dub contraction at a steady illustrative rhythm.
+    const phase = (elapsed % 0.88) / 0.88;
+    const lub = Math.exp(-(((phase - 0.13) / 0.052) ** 2));
+    const dub = 0.72 * Math.exp(-(((phase - 0.31) / 0.046) ** 2));
     const beat = Math.min(1, lub + dub);
-    group.scale.set(1 + beat * 0.035, 1 + beat * 0.042, 1 + beat * 0.026);
-    group.rotation.y = Math.sin(elapsed * 0.34) * 0.075;
-    group.rotation.x = Math.sin(elapsed * 0.26) * 0.018;
-    group.position.y = Math.sin(elapsed * 0.68) * 0.025;
-    if (heartMat.current) heartMat.current.emissiveIntensity = 0.025 + beat * 0.07;
+    group.scale.set(
+      1 + beat * 0.055,
+      1 + beat * 0.062,
+      1 + beat * 0.045,
+    );
+    group.rotation.y = Math.sin(elapsed * 0.29) * 0.095;
+    group.rotation.x = Math.sin(elapsed * 0.23) * 0.026;
+    group.rotation.z = -0.035 + Math.sin(elapsed * 0.18) * 0.018;
+    group.position.y = Math.sin(elapsed * 0.7) * 0.035;
+    if (heartMat.current) heartMat.current.emissiveIntensity = 0.018 + beat * 0.075;
   });
 
   return (
     <group>
       <group ref={ref}>
-        <mesh geometry={geo} rotation={[0, 0, -0.035]}>
+        <mesh geometry={body} castShadow receiveShadow rotation={[0, 0, -0.035]}>
           <meshPhysicalMaterial
             ref={heartMat}
-            color="#A92330"
-            emissive="#5F111B"
-            emissiveIntensity={0.03}
-            roughness={0.34}
-            metalness={0.025}
-            clearcoat={0.48}
-            clearcoatRoughness={0.24}
-            sheen={0.18}
-            sheenColor="#E9A0A1"
+            color="#971D2C"
+            emissive="#4A0712"
+            emissiveIntensity={0.02}
+            roughness={0.3}
+            metalness={0.015}
+            clearcoat={0.72}
+            clearcoatRoughness={0.2}
+            sheen={0.3}
+            sheenColor="#F2A0A2"
           />
         </mesh>
-        <mesh geometry={aorta}><Mat color="#7E1D29" rough={0.31} clearcoat={0.42} metal={0.025} /></mesh>
-        <mesh geometry={vesselBranchLeft}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
-        <mesh geometry={vesselBranchCenter}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
-        <mesh geometry={vesselBranchRight}><Mat color="#8E2630" rough={0.33} clearcoat={0.38} metal={0.02} /></mesh>
-        <mesh geometry={coronaryLeft}><Mat color="#D45A62" rough={0.38} clearcoat={0.28} metal={0.01} /></mesh>
-        <mesh geometry={coronaryRight}><Mat color="#D45A62" rough={0.38} clearcoat={0.28} metal={0.01} /></mesh>
+        <mesh geometry={aorta} castShadow><Mat color="#7C1727" rough={0.25} clearcoat={0.72} metal={0.02} /></mesh>
+        <mesh geometry={archLeft} castShadow><Mat color="#81202E" rough={0.28} clearcoat={0.65} /></mesh>
+        <mesh geometry={archCentre} castShadow><Mat color="#81202E" rough={0.28} clearcoat={0.65} /></mesh>
+        <mesh geometry={archRight} castShadow><Mat color="#81202E" rough={0.28} clearcoat={0.65} /></mesh>
+        <mesh geometry={pulmonary} castShadow><Mat color="#AD3340" rough={0.24} clearcoat={0.75} /></mesh>
+        <mesh geometry={venaSuperior} castShadow><Mat color="#741827" rough={0.3} clearcoat={0.58} /></mesh>
+        <mesh geometry={venaInferior} castShadow><Mat color="#741827" rough={0.3} clearcoat={0.58} /></mesh>
+        <mesh geometry={coronaryLad}><Mat color="#D36A70" rough={0.34} clearcoat={0.48} /></mesh>
+        <mesh geometry={coronaryCircumflex}><Mat color="#D36A70" rough={0.34} clearcoat={0.48} /></mesh>
+        <mesh geometry={coronaryBranch}><Mat color="#C85A64" rough={0.35} clearcoat={0.45} /></mesh>
+        <mesh geometry={coronaryRight}><Mat color="#C85A64" rough={0.35} clearcoat={0.45} /></mesh>
       </group>
-      <ShadowDisc y={-1.54} scale={1.42} />
     </group>
   );
 }
@@ -552,6 +577,303 @@ function Cycle() {
   );
 }
 
+
+function Dumbbell() {
+  const ref = useMotion((g, t) => {
+    g.rotation.z = Math.sin(t * 0.42) * 0.18;
+    g.rotation.y = Math.sin(t * 0.55) * 0.46;
+    g.position.y = Math.sin(t * 1.1) * 0.07;
+  });
+  return (
+    <group ref={ref}>
+      <mesh rotation-z={-Math.PI / 2}>
+        <cylinderGeometry args={[0.075, 0.075, 1.65, 32]} />
+        <Mat color="#BFC9C6" metal={0.72} rough={0.22} clearcoat={0.9} />
+      </mesh>
+      {[-1, 1].map(side => (
+        <group key={side} position-x={side * 0.76}>
+          <mesh rotation-z={-Math.PI / 2}>
+            <cylinderGeometry args={[0.34, 0.34, 0.2, 48]} />
+            <Mat color="#243C39" metal={0.42} rough={0.28} clearcoat={0.85} />
+          </mesh>
+          <mesh position-x={side * 0.13} rotation-z={-Math.PI / 2}>
+            <cylinderGeometry args={[0.25, 0.25, 0.09, 48]} />
+            <Mat color="#0E7C6B" metal={0.25} rough={0.24} clearcoat={0.95} />
+          </mesh>
+        </group>
+      ))}
+      <ShadowDisc y={-0.62} scale={1.55} />
+    </group>
+  );
+}
+
+function Flame() {
+  const outer = useGeometry(() => {
+    const s = new THREE.Shape();
+    s.moveTo(0, -1.05);
+    s.bezierCurveTo(-0.7, -0.82, -0.86, -0.12, -0.45, 0.42);
+    s.bezierCurveTo(-0.5, 0.04, -0.2, 0.24, -0.08, 0.78);
+    s.bezierCurveTo(0.02, 0.34, 0.6, 0.28, 0.42, 1.12);
+    s.bezierCurveTo(1.08, 0.58, 0.9, -0.56, 0, -1.05);
+    return extrude(s, 0.22);
+  });
+  const inner = useGeometry(() => {
+    const s = new THREE.Shape();
+    s.moveTo(0, -0.76);
+    s.bezierCurveTo(-0.32, -0.58, -0.33, -0.15, -0.09, 0.18);
+    s.bezierCurveTo(-0.06, -0.02, 0.21, 0.16, 0.18, 0.64);
+    s.bezierCurveTo(0.56, 0.18, 0.36, -0.48, 0, -0.76);
+    return extrude(s, 0.12);
+  });
+  const ref = useMotion((g, t) => {
+    const pulse = 1 + Math.sin(t * 3.2) * 0.035;
+    g.scale.set(pulse, 1 + Math.sin(t * 2.6) * 0.045, pulse);
+    g.rotation.y = Math.sin(t * 0.48) * 0.16;
+  });
+  return (
+    <group ref={ref}>
+      <mesh geometry={outer} castShadow>
+        <Mat color="#C93B2B" rough={0.2} clearcoat={0.85} emissive="#7E170F" emissiveIntensity={0.12} />
+      </mesh>
+      <mesh geometry={inner} position={[0, -0.12, 0.2]}>
+        <Mat color="#FFC06B" rough={0.2} clearcoat={0.8} emissive="#FF7A24" emissiveIntensity={0.16} />
+      </mesh>
+      <ShadowDisc y={-1.1} />
+    </group>
+  );
+}
+
+function Report() {
+  const ref = useMotion((g, t) => {
+    g.rotation.y = Math.sin(t * 0.42) * 0.22;
+    g.rotation.x = -0.08 + Math.sin(t * 0.35) * 0.05;
+    g.position.y = Math.sin(t * 0.9) * 0.06;
+  });
+  return (
+    <group ref={ref}>
+      <mesh position={[0, 0, -0.06]} castShadow>
+        <boxGeometry args={[1.72, 2.25, 0.16]} />
+        <Mat color="#F6F3EA" rough={0.43} clearcoat={0.22} />
+      </mesh>
+      <mesh position={[0, 0.82, 0.035]}>
+        <boxGeometry args={[1.72, 0.42, 0.035]} />
+        <Mat color="#A92330" rough={0.32} clearcoat={0.5} />
+      </mesh>
+      {[-0.52, -0.28, -0.04].map((y, i) => (
+        <mesh key={y} position={[-0.17, y, 0.055]}>
+          <boxGeometry args={[0.92 - i * 0.12, 0.055, 0.035]} />
+          <Mat color="#A8B6B0" rough={0.55} clearcoat={0.1} />
+        </mesh>
+      ))}
+      <mesh position={[0.48, -0.42, 0.07]}>
+        <boxGeometry args={[0.52, 0.58, 0.04]} />
+        <Mat color="#E5ECE8" rough={0.48} clearcoat={0.2} />
+      </mesh>
+      {[0, 1, 2, 3].map(i => (
+        <mesh key={i} position={[0.34 + i * 0.1, -0.58 + i * 0.07, 0.1]}>
+          <boxGeometry args={[0.045, 0.2 + i * 0.09, 0.035]} />
+          <Mat color={i === 3 ? "#A92330" : "#2B806D"} rough={0.35} clearcoat={0.5} />
+        </mesh>
+      ))}
+      <mesh position={[-0.58, 0.82, 0.08]}>
+        <boxGeometry args={[0.17, 0.17, 0.04]} />
+        <Mat color="#FFF4F1" rough={0.3} />
+      </mesh>
+      <mesh position={[-0.58, 0.82, 0.11]}>
+        <boxGeometry args={[0.1, 0.025, 0.02]} />
+        <Mat color="#A92330" />
+      </mesh>
+      <mesh position={[-0.58, 0.82, 0.11]}>
+        <boxGeometry args={[0.025, 0.1, 0.02]} />
+        <Mat color="#A92330" />
+      </mesh>
+      <ShadowDisc y={-1.38} scale={1.1} />
+    </group>
+  );
+}
+
+function Emergency() {
+  const ref = useMotion((g, t) => {
+    const p = (t % 1.15) / 1.15;
+    const beat = Math.exp(-(((p - 0.14) / 0.07) ** 2)) + 0.5 * Math.exp(-(((p - 0.33) / 0.06) ** 2));
+    g.scale.setScalar(1 + beat * 0.045);
+    g.rotation.y = Math.sin(t * 0.45) * 0.14;
+  });
+  return (
+    <group>
+      <group ref={ref}>
+        <mesh castShadow>
+          <boxGeometry args={[1.72, 1.25, 0.72]} />
+          <Mat color="#F5F0E8" rough={0.24} clearcoat={0.72} />
+        </mesh>
+        <mesh position={[0, 0.72, 0]}>
+          <boxGeometry args={[0.78, 0.22, 0.78]} />
+          <Mat color="#D9E2DC" metal={0.12} rough={0.25} />
+        </mesh>
+        <mesh position={[0, 0.15, 0.38]}>
+          <boxGeometry args={[0.82, 0.2, 0.08]} />
+          <Mat color="#A92330" rough={0.22} clearcoat={0.9} emissive="#8C1325" emissiveIntensity={0.18} />
+        </mesh>
+        <mesh position={[0, 0.15, 0.44]}>
+          <boxGeometry args={[0.2, 0.82, 0.08]} />
+          <Mat color="#A92330" rough={0.22} clearcoat={0.9} emissive="#8C1325" emissiveIntensity={0.18} />
+        </mesh>
+      </group>
+      <ShadowDisc y={-1.1} scale={1.2} />
+    </group>
+  );
+}
+
+function Calendar() {
+  const ref = useMotion((g, t) => {
+    g.rotation.y = Math.sin(t * 0.38) * 0.2;
+    g.rotation.x = Math.sin(t * 0.3) * 0.055;
+    g.position.y = Math.sin(t * 0.82) * 0.055;
+  });
+  return (
+    <group ref={ref}>
+      <mesh castShadow>
+        <boxGeometry args={[1.82, 1.85, 0.18]} />
+        <Mat color="#F4F2EA" rough={0.34} clearcoat={0.42} />
+      </mesh>
+      <mesh position={[0, 0.66, 0.12]}>
+        <boxGeometry args={[1.84, 0.48, 0.08]} />
+        <Mat color="#0E7C6B" rough={0.25} clearcoat={0.72} />
+      </mesh>
+      {[-0.55, -0.2, 0.15, 0.5].map((x, i) => (
+        <mesh key={i} position={[x, 1.0, 0.08]}>
+          <torusGeometry args={[0.105, 0.035, 10, 24]} />
+          <Mat color="#B7C6BE" metal={0.62} rough={0.2} />
+        </mesh>
+      ))}
+      {[-0.42, -0.05, 0.32].flatMap((y, row) =>
+        [-0.56, -0.19, 0.18, 0.55].map((x, col) => (
+          <mesh key={String(row)+":"+String(col)} position={[x, y, 0.13]}>
+            <cylinderGeometry args={[0.065, 0.065, 0.035, 18]} />
+            <Mat color={row === 1 && col === 2 ? "#A92330" : "#7F978D"} rough={0.3} clearcoat={0.35} />
+          </mesh>
+        ))
+      )}
+      <ShadowDisc y={-1.18} scale={1.1} />
+    </group>
+  );
+}
+
+function Trophy() {
+  const ref = useMotion((g, t) => {
+    g.rotation.y = Math.sin(t * 0.48) * 0.28;
+    g.rotation.z = Math.sin(t * 0.34) * 0.045;
+    g.position.y = Math.sin(t * 0.9) * 0.055;
+  });
+  const cup = useGeometry(() => new THREE.LatheGeometry([
+    new THREE.Vector2(0.18, -0.72), new THREE.Vector2(0.28, -0.56),
+    new THREE.Vector2(0.46, -0.08), new THREE.Vector2(0.52, 0.43),
+    new THREE.Vector2(0.48, 0.55), new THREE.Vector2(0.35, 0.5),
+    new THREE.Vector2(0.25, 0.0), new THREE.Vector2(0.18, -0.35),
+  ], 48));
+  return (
+    <group ref={ref}>
+      <mesh geometry={cup} position-y={0.42} castShadow>
+        <Mat color="#D9A94F" metal={0.72} rough={0.2} clearcoat={0.95} />
+      </mesh>
+      {[-1, 1].map(s => (
+        <mesh key={s} position={[s * 0.55, 0.65, 0]} rotation-z={s * 0.18}>
+          <torusGeometry args={[0.25, 0.065, 16, 40, Math.PI]} />
+          <Mat color="#E9C16A" metal={0.68} rough={0.22} clearcoat={0.9} />
+        </mesh>
+      ))}
+      <mesh position-y={-0.38}>
+        <cylinderGeometry args={[0.12, 0.16, 0.48, 32]} />
+        <Mat color="#C18D37" metal={0.72} rough={0.22} />
+      </mesh>
+      <mesh position-y={-0.7}>
+        <cylinderGeometry args={[0.48, 0.48, 0.17, 40]} />
+        <Mat color="#B98532" metal={0.7} rough={0.2} clearcoat={0.95} />
+      </mesh>
+      <mesh position={[0, 0.48, 0.51]}>
+        <dodecahedronGeometry args={[0.18, 0]} />
+        <Mat color="#FFF0BD" metal={0.35} rough={0.16} emissive="#D7A13A" emissiveIntensity={0.15} />
+      </mesh>
+      <ShadowDisc y={-0.86} />
+    </group>
+  );
+}
+
+function Shield() {
+  const geo = useGeometry(() => {
+    const s = new THREE.Shape();
+    s.moveTo(0, 1.08);
+    s.bezierCurveTo(0.42, 0.82, 0.76, 0.75, 0.9, 0.72);
+    s.lineTo(0.82, -0.06);
+    s.bezierCurveTo(0.74, -0.6, 0.3, -0.98, 0, -1.16);
+    s.bezierCurveTo(-0.3, -0.98, -0.74, -0.6, -0.82, -0.06);
+    s.lineTo(-0.9, 0.72);
+    s.bezierCurveTo(-0.76, 0.75, -0.42, 0.82, 0, 1.08);
+    return extrude(s, 0.25);
+  });
+  const ref = useMotion((g, t) => {
+    g.rotation.y = Math.sin(t * 0.4) * 0.2;
+    g.rotation.x = Math.sin(t * 0.33) * 0.06;
+    g.position.y = Math.sin(t * 0.88) * 0.05;
+  });
+  return (
+    <group ref={ref}>
+      <mesh geometry={geo} castShadow>
+        <Mat color="#0E7C6B" rough={0.22} clearcoat={0.88} metal={0.12} />
+      </mesh>
+      <mesh position={[0, 0.08, 0.18]}>
+        <torusGeometry args={[0.42, 0.035, 12, 48]} />
+        <Mat color="#BDE8D6" metal={0.25} rough={0.22} clearcoat={0.8} />
+      </mesh>
+      <mesh position={[0, 0.02, 0.2]}>
+        <boxGeometry args={[0.09, 0.55, 0.06]} />
+        <Mat color="#F2F6ED" rough={0.24} />
+      </mesh>
+      <mesh position={[0, 0.02, 0.2]}>
+        <boxGeometry args={[0.55, 0.09, 0.06]} />
+        <Mat color="#F2F6ED" rough={0.24} />
+      </mesh>
+      <ShadowDisc y={-1.38} />
+    </group>
+  );
+}
+
+
+function Globe() {
+  const ref = useMotion((g, t) => {
+    g.rotation.y = t * 0.24;
+    g.rotation.x = 0.18 + Math.sin(t * 0.32) * 0.07;
+    g.position.y = Math.sin(t * 0.72) * 0.055;
+  });
+  return (
+    <group ref={ref}>
+      <mesh castShadow>
+        <sphereGeometry args={[0.92, 64, 48]} />
+        <Mat color="#176B78" metal={0.2} rough={0.25} clearcoat={0.95} />
+      </mesh>
+      <mesh rotation-x={Math.PI / 2}>
+        <torusGeometry args={[0.94, 0.018, 12, 80]} />
+        <Mat color="#B4D9D1" metal={0.34} rough={0.3} clearcoat={0.8} />
+      </mesh>
+      <mesh rotation-y={Math.PI / 2}>
+        <torusGeometry args={[0.94, 0.018, 12, 80]} />
+        <Mat color="#B4D9D1" metal={0.34} rough={0.3} clearcoat={0.8} />
+      </mesh>
+      <mesh rotation={[0.55, 0.3, 0.2]}>
+        <torusGeometry args={[0.94, 0.014, 10, 80]} />
+        <Mat color="#D3EAE1" metal={0.3} rough={0.3} clearcoat={0.8} />
+      </mesh>
+      {[[-0.48,0.3,0.72],[0.38,-0.12,0.82],[0.08,0.68,0.58]].map(([x,y,z],i)=>(
+        <mesh key={i} position={[x,y,z]}>
+          <sphereGeometry args={[0.07,20,20]} />
+          <Mat color="#E6F4E9" emissive="#B6F4DE" emissiveIntensity={0.12} />
+        </mesh>
+      ))}
+      <ShadowDisc y={-1.18} scale={1.1} />
+    </group>
+  );
+}
+
 const models: Record<SceneKind, () => JSX.Element> = {
   heart: Heart,
   drop: Drop,
@@ -563,6 +885,14 @@ const models: Record<SceneKind, () => JSX.Element> = {
   blood: Blood,
   watch: Watch,
   cycle: Cycle,
+  dumbbell: Dumbbell,
+  flame: Flame,
+  report: Report,
+  emergency: Emergency,
+  calendar: Calendar,
+  trophy: Trophy,
+  shield: Shield,
+  globe: Globe,
 };
 
 /** Combines scroll rotation and pointer parallax so the 3D scene responds naturally to movement. */
@@ -588,15 +918,18 @@ export default function Scene3D({ kind }: { kind: SceneKind }) {
   }, []);
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, 1.6]}
       frameloop={hidden ? 'never' : 'always'}
-      camera={{ position: [0, 0.15, 5.5], fov: 38 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      camera={{ position: [0, 0.12, 5.15], fov: 34 }}
+      shadows
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }}
     >
-      <hemisphereLight args={['#ffffff', '#1e3e39', 1.4]} />
-      <directionalLight position={[4, 6, 5]} intensity={2.2} color="#ffffff" />
-      <pointLight position={[-4, 2.5, -3]} intensity={1.15} color="#e5eee9" />
-      <pointLight position={[3, -3, 3]} intensity={0.7} color="#fff2dc" />
+      <ambientLight intensity={0.48} />
+      <hemisphereLight args={['#fff2ee', '#2a0c14', 1.35]} />
+      <directionalLight position={[3.5, 5, 5]} intensity={2.6} color="#fff0ed" castShadow />
+      <pointLight position={[-3.5, 2.4, 3]} intensity={1.35} color="#ffc0bb" />
+      <pointLight position={[3, -2.5, 2.5]} intensity={0.85} color="#A92330" />
+      <spotLight position={[0, 4.5, -2]} intensity={1.7} angle={0.48} penumbra={0.8} color="#ffffff" />
       <InteractiveRig>
         <Model key={kind} />
       </InteractiveRig>
