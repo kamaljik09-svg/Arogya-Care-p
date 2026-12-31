@@ -47,7 +47,7 @@ jobs:
           git add package.json package-lock.json
           git commit -m "security: apply non-breaking dependency updates"
           git push origin HEAD:feature/arogya-care-phase10
-          GH_TOKEN: ${{ github.token }} gh workflow run phase10-full-verification.yml --ref feature/arogya-care-phase10
+          GH_TOKEN="${{ github.token }}" gh workflow run phase10-full-verification.yml --ref feature/arogya-care-phase10
 
   verify:
     name: Type-check, production build and unit tests
