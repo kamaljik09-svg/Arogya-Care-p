@@ -28,7 +28,7 @@ async function agree(page: Page) {
   await page.getByLabel(/I agree to AarogyaCare/).check();
   await page.getByLabel('I am 18 or older.').check();
   await page.getByRole('button', { name: 'Agree and continue' }).click();
-
+  await expect(page.getByRole('heading', { name: 'Your health data, your choice' })).toHaveCount(0);
 }
 
 // Test double for the sensor. It exists only in this test, never in the app.
