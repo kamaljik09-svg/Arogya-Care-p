@@ -1,5 +1,5 @@
-import Tracker, { dateF, day, Rec } from '../components/dashboard/Tracker';
-import { Button, Card, Page, Scene } from '../ui';
+import Tracker, { dateF } from '../components/dashboard/Tracker';
+import { Page, Scene } from '../ui';
 
 export default function BMIPage() {
   return (

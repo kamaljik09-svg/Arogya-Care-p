@@ -1,29 +1,49 @@
-import { loadEnv } from 'vite';
-import { defineConfig } from 'vite';
+import { loadEnv, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 
-// https://vitejs.dev/config/
-const localApi = () => ({
+type ApiRequest = IncomingMessage & {
+  body?: unknown;
+  query?: Record<string, string>;
+};
+type ApiResponse = ServerResponse & {
+  status(code: number): ApiResponse;
+  json(value: unknown): void;
+};
+
+const localApi = (): Plugin => ({
   name: 'local-api',
-  configureServer(server: any) {
+  configureServer(server) {
     Object.assign(process.env, loadEnv('development', process.cwd(), ''));
-    server.middlewares.use('/api', async (req: any, res: any, next: any) => {
-      const name = req.url.split('?')[0].slice(1);
+    server.middlewares.use('/api', async (incoming, outgoing, next) => {
+      const req = incoming as ApiRequest;
+      const res = outgoing as ApiResponse;
+      const name = (req.url || '').split('?')[0].slice(1);
       if (!/^(agent|blood)$/.test(name)) return next();
-      let raw = ''; for await (const c of req) raw += c;
-      try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
-      req.query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
-      res.status = (n: number) => { res.statusCode = n; return res; };
-      res.json = (v: unknown) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(v)); };
-      try { await (await server.ssrLoadModule(`/api/${name}.js`)).default(req, res); }
-      catch (e) { console.error(e); res.status(500).json({ error: 'Server error' }); }
+
+      let raw = '';
+      for await (const chunk of req) raw += chunk.toString();
+      try { req.body = raw ? JSON.parse(raw) as unknown : {}; } catch { req.body = {}; }
+      req.query = Object.fromEntries(new URL(req.url || '/', 'http://localhost').searchParams);
+      res.status = (code: number) => { res.statusCode = code; return res; };
+      res.json = (value: unknown) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(value));
+      };
+
+      try {
+        const handler = (await server.ssrLoadModule(`/api/${name}.js`)).default as
+          (request: ApiRequest, response: ApiResponse) => Promise<unknown>;
+        await handler(req, res);
+      } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Server error' });
+      }
     });
   },
 });
 
 export default defineConfig({
   plugins: [localApi(), react()],
-  optimizeDeps: {
-    exclude: ['lucide-react'],
-  },
+  optimizeDeps: { exclude: ['lucide-react'] },
 });

@@ -71,8 +71,9 @@ export function useConsent() {
     retry: () => { setState({ consent: null, error: false }); setAttempt(a => a + 1); },
     give: async (aiSharing: boolean) => {
       const payload: Consent = { version: CONSENT_VERSION, healthData: true, aiSharing, adult: true };
-      try { localStorage.setItem(cacheKey(uid || ''), JSON.stringify(payload)); } catch { /* ignore */ }
+      // Never cache consent until Firestore has accepted the authoritative write.
       await setDoc(ref(), { ...payload, acceptedAt: serverTimestamp(), createdAt: serverTimestamp() });
+      try { if (uid) localStorage.setItem(cacheKey(uid), JSON.stringify(payload)); } catch { /* ignore */ }
     },
     withdraw: async () => {
       try { if (uid) localStorage.removeItem(cacheKey(uid)); } catch { /* ignore */ }

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button, Card, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 import ChatPanel from '../components/chat/ChatPanel';

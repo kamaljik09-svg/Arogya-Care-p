@@ -89,7 +89,7 @@ export default function DevicesPage() {
     setBusy(true); setAnswer('');
     try {
       const data = { water: compact(water.items), sleep: compact(nights.items), medications: compact(medicines.items) };
-      const r = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser?.getIdToken()}` }, body: JSON.stringify({ question: prompt, data, consent: true, heartRate: bpm, sessionSteps: steps }) });
+      const r = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser?.getIdToken()}` }, body: JSON.stringify({ question: prompt, data, consent: true, aiSharing: consent?.aiSharing === true, heartRate: bpm, sessionSteps: steps }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(typeof j.error === 'string' ? j.error : 'Request failed');
       setAnswer(j.answer || j.error || 'The AI coach returned an empty response.');

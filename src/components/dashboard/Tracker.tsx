@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useRecords } from '../../data/useRecords';
 import { Button, Card, Field, Modal } from '../../ui';
 
+// Tracker records are shaped by each page's field schema; dynamic keys are kept at this boundary.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Rec = Record<string, any>;
 export type F = { key: string; label: string; type?: 'text' | 'number' | 'date' | 'time'; options?: string[]; min?: number; max?: number; step?: number; optional?: boolean };
 export const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

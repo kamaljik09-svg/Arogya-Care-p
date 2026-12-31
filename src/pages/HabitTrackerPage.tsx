@@ -1,4 +1,4 @@
-import Tracker, { dateF, day, Rec } from '../components/dashboard/Tracker';
+import Tracker, { day, Rec } from '../components/dashboard/Tracker';
 import { Button, Card, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 

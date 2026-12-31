@@ -48,6 +48,21 @@ test('consent cannot be weakened or backdated', async () => {
   await assertFails(setDoc(ref, { ...consentDoc(), extra: 1 }));
 });
 
+
+test('AI sharing is optional and can be toggled only by the verified owner', async () => {
+  const db = me();
+  const ref = doc(db, 'users/alice/consents/current');
+  await assertSucceeds(consent(db)); // health-data consent with AI sharing off
+  await assertSucceeds(updateDoc(ref, { aiSharing: true, acceptedAt: serverTimestamp(), createdAt: serverTimestamp() }));
+  const saved = await getDoc(ref);
+  if (!saved.exists()) throw new Error('Consent document should exist');
+  if (saved.data().healthData !== true || saved.data().aiSharing !== true) throw new Error('AI toggle must not weaken health-data consent');
+  await assertFails(updateDoc(ref, { healthData: false, acceptedAt: serverTimestamp(), createdAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(me({ email_verified: false }), 'users/alice/consents/current'), {
+    aiSharing: false, acceptedAt: serverTimestamp(), createdAt: serverTimestamp(),
+  }));
+});
+
 test('values are validated', async () => {
   const db = me();
   await consent(db);
