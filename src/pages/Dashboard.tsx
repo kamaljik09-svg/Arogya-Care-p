@@ -11,6 +11,7 @@ import { useRecords } from '../data/useRecords';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../hooks/useLanguage';
 import EmergencyButton from '../components/gamification/EmergencyButton';
+import './dashboard.css';
 
 const groups = [
   {
@@ -79,9 +80,9 @@ export default function Dashboard() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Page title={pageTitle}>
-        <div className="grid md:grid-cols-[1fr_240px] gap-4 items-center mb-6">
-          <div className="grid grid-cols-2 gap-3">
+      <Page title={pageTitle}><div className="dash-shell">
+        <div className="dash-overview">
+          <div className="dash-metrics">
             {stat(t('dash.waterToday'), water, `${sum(water.items, 'ml')} ml`, 0)}
             {stat(t('dash.sleepToday'), sleep, `${+(sum(sleep.items, 'minutes') / 60).toFixed(1)} h`, 1)}
             {stat(t('dash.stepsToday'), steps, String(stepTotal), 2)}
@@ -92,17 +93,15 @@ export default function Dashboard() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.45 }}
           >
-            <Card className="flex flex-col items-center justify-center p-3">
+            <Card className="dash-heart-card">
               <Scene kind="heart" />
             </Card>
           </motion.div>
         </div>
 
-        <div className="mb-6">
-          <EmergencyButton />
-        </div>
+        <div className="dash-emergency"><div><span className="dash-eyebrow">EMERGENCY SUPPORT</span><strong>Need urgent help?</strong><small>Keep emergency support one click away.</small></div><EmergencyButton /></div>
 
-        <div className="space-y-6 mb-6">
+        <div className="dash-groups">
           {groups.map((group, gi) => (
             <motion.section
               key={group.titleKey}
@@ -112,15 +111,15 @@ export default function Dashboard() {
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.4, delay: gi * 0.05 }}
             >
-              <h2 className="text-lg font-bold mb-3">{t(group.titleKey)}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="dash-section-heading"><div><span className="dash-eyebrow">YOUR CARE TOOLS</span><h2>{t(group.titleKey)}</h2></div><span className="dash-section-count">{String(group.items.length).padStart(2, '0')} TOOLS</span></div>
+              <div className="dash-tool-grid">
                 {group.items.map(({ to, labelKey, desc, Icon }) => (
                   <motion.div key={to} whileHover={{ y: -4 }} whileTap={{ scale: 0.985 }}>
-                    <Link to={to} className="ui-card flex items-start gap-3 no-underline h-full">
-                      <span className="tile shrink-0"><Icon size={20} /></span>
+                    <Link to={to} className="ui-card dash-tool-card">
+                      <span className="dash-tool-icon"><Icon size={21} strokeWidth={1.8} /></span>
                       <span>
-                        <span className="block font-bold">{t(labelKey)}</span>
-                        <span className="block text-sm text-secondary-custom">{desc}</span>
+                        <span className="dash-tool-title">{t(labelKey)}</span>
+                        <span className="dash-tool-desc">{desc}</span><span className="dash-tool-arrow" aria-hidden="true">↗</span>
                       </span>
                     </Link>
                   </motion.div>
@@ -130,13 +129,13 @@ export default function Dashboard() {
           ))}
         </div>
 
-        <QuickWater />
+        <section className="dash-insights"><div className="dash-section-heading"><div><span className="dash-eyebrow">DAILY CONSISTENCY</span><h2>Your progress</h2></div><span className="dash-section-count">LAST 7 DAYS</span></div><QuickWater />
         <div className="grid md:grid-cols-3 gap-x-3">
           <WeekBars name="water" field="ml" label={t('nav.water')} unit="ml" goal={2000} />
           <WeekBars name="sleep" field="minutes" label={t('dash.sleepToday')} unit="h" goal={8} scale={60} />
           <WeekBars name="steps" field="count" label={t('dash.stepsToday')} unit="steps" goal={8000} />
         </div>
-        <Tracker
+        </section><section className="dash-records"><div className="dash-section-heading"><div><span className="dash-eyebrow">PERSONAL LOG</span><h2>Recent records</h2></div></div><Tracker
           name="sleep"
           noun="sleep"
           fields={[dateF, { key: 'minutes', label: 'Minutes slept', type: 'number', min: 1, max: 1440 }]}
@@ -149,7 +148,7 @@ export default function Dashboard() {
           fields={[dateF, { key: 'count', label: 'Steps', type: 'number', min: 0, max: 100000 }]}
           show={r => `${r.date}: ${r.count} steps (${r.source})`}
           fixed={{ source: 'manual' }}
-        />
+        /></section></div>
       </Page>
     </MotionConfig>
   );
