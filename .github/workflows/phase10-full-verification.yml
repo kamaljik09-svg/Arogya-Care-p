@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: phase10-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     name: Type-check, production build and unit tests
