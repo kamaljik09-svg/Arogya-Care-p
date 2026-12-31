@@ -16,12 +16,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  safe-dependency-remediation:
+    name: Apply non-breaking dependency security fixes
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/arogya-care-phase10'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Install the locked dependency tree
+        run: npm ci
+      - name: Remove unused Firebase Admin SDK and apply safe audit updates
+        run: |
+          npm uninstall firebase-admin --package-lock-only
+          npm audit fix
+      - name: Commit the lockfile and manifest remediation
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "No non-breaking dependency updates available."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "security: apply non-breaking dependency updates"
+          git push origin HEAD:feature/arogya-care-phase10
+
   verify:
     name: Type-check, production build and unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24.12.0
           cache: npm
@@ -93,7 +123,7 @@ jobs:
         run: npm --prefix tests run e2e
       - name: Upload browser diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: desktop-e2e-artifacts
           path: |
